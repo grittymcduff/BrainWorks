@@ -57,11 +57,11 @@ const T=[
 
 const $=id=>document.getElementById(id), names=['Brain atlas','Conditions','Medications','Therapies','Patient packet','Sources & limitations'],db=[R,C,D,T],sel=[0,0,0,0],picks=[[],[],[],[]]
 let page=0,mode=0,axis=0,cut=0,volume,draw,renderer,scene,camera,group,mesh,marker,plane,material,original
-const link=(url,t)=>`<a href="${url}" target="_blank" rel="noopener">${t}</a>`,med=i=>link('https://medlineplus.gov/druginfo/meds/'+D[i][5]+'.html','MedlinePlus · '+D[i][0]),nim=i=>link('https://www.nimh.nih.gov/health/topics/'+C[i][7],'NIMH · '+C[i][0])
+const link=(url,t)=>`<a href="${url}" target="_blank" rel="noopener">${t}</a>`,med=i=>link('https://medlineplus.gov/druginfo/meds/'+D[i][5]+'.html','MedlinePlus · '+D[i][0]),nim=i=>link('https://www.nimh.nih.gov/health/topics/'+([3,4].includes(i)?'anxiety-disorders':C[i][8]),'NIMH · '+C[i][0])
 const chips=(k,ids)=>'<div class=row>'+ids.map(i=>`<button class=chip onclick="go(${k},${i})">${db[k][i][0]} ↗</button>`).join('')+'</div>'
 function add(k,i){return `<button class=primary onclick="toggle(${k},${i})">${picks[k].includes(i)?'✓ In packet · Remove':'+ Add to packet'}</button>`}
 function toggle(k,i){let a=picks[k];if(a.includes(i))a.splice(a.indexOf(i),1);else a.push(i);go(page)}
-function related(k,i){return C.flatMap((c,j)=>c[k+3].includes(i)?[j]:[])}
+function related(k,i){return C.flatMap((c,j)=>c[k===0?4:k+3].includes(i)?[j]:[])}
 const disclose='These are examples of systems studied across groups. Many networks contribute, and individual experiences vary.'
 function go(k,i){
 page=k;if(i!=null){sel[k]=i;if(!k){mode=0;axis=0}}
@@ -81,7 +81,7 @@ function filterList(q){let n=0;document.querySelectorAll('.list button').forEach
 const mixed='Some case reports describe worse obsessions or rituals with stimulants. Others describe improvement. Track focus, sleep and time spent on rituals together and discuss changes with the prescriber. OCD medicines can also disturb sleep or cause restlessness, which may feel like worse attention. Neither direction is predictable.'
 function body(k,i){
 let v=db[k][i]
-if(k===1)return `<p>${v[2]}</p><div class=hint><b>How brain systems work together</b><p>${v[3]}</p><small>${disclose}</small></div><p>${v[6]}</p>${page!==4&&i<2?'<details><summary>ADHD and OCD together</summary>'+mixed+'</details>':''}`
+if(k===1)return `<p>${v[2]}</p><div class=hint><b>How brain systems work together</b><p>${v[3]}</p><small>${disclose}</small></div><p>${v[7]}</p>${page!==4&&i<2?'<details><summary>ADHD and OCD together</summary>'+mixed+'</details>':''}`
 if(k===2)return `<p>${v[2]}</p><h3>Possible side effects</h3><p>${v[3]}</p><h3>What to watch for</h3><p>${v[4]}</p>${[2,3].includes(i)?'<p>Watch for new or worse suicidal thoughts, especially under age 25 and after starting or changing treatment. Seek immediate help. Ask about other serotonin medicines, tramadol and St. John’s wort. Agitation with fever, sweating, tremor or stiff muscles can signal serotonin syndrome and needs emergency care.</p>':''}${i<4?'<p>MAOI antidepressants can cause dangerous interactions. A prescriber must check timing even after stopping.</p>':''}`
 return '<p>'+v[2]+'</p><small>Optional support alongside care. Pause if distress increases.</small>'
 }
@@ -100,6 +100,8 @@ return '<div class=warn>'+out.map(s=>'<p>'+s+'</p>').join('')+'<b>Limited exampl
 function packetView(n){
 $('app').innerHTML+=`<article class=card><div class=no><p>Select topics for a draft. Choices stay in this tab until reload. No patient identifiers are needed.</p>${[1,2,3].map(k=>'<h3>'+names[k]+'</h3><div class=row>'+db[k].map(([s],i)=>`<button aria-pressed="${picks[k].includes(i)}" class="${picks[k].includes(i)?'on':''}" onclick="toggle(${k},${i})">${picks[k].includes(i)?'✓ ':'+ '}${s}</button>`).join('')+'</div>').join('')}<hr></div>${n?`<div class="tools no"><button onclick="picks.forEach(a=>a.length=0);go(4)">Clear selections</button><button class=primary onclick="window.print()">Print / Save PDF</button></div><hr class=no><label>BrainWorks · Discussion guide</label><h2>Understanding your care</h2><p>These topics are for discussion with your care team. Inclusion does not mean you have a diagnosis or should take these medicines together.</p>${[1,2,3].map(k=>picks[k].map(i=>'<section><h3>'+db[k][i][0]+' · '+db[k][i][1]+'</h3>'+body(k,i)+'</section>').join('')+(k===2&&(picks[2].length||[0,1].every(i=>picks[1].includes(i)))?'<h3>Points to review together</h3>'+warnings(picks[2],picks[1]):'')).join('')}<h3>At your next visit</h3><p>What changes should I track? Who should I call if symptoms or side effects get worse?</p><p>For immediate danger or a severe reaction, call local emergency services now.</p><small>${[...picks[1].map(nim),...picks[2].map(med)].join(' · ')}</small>`:'Choose at least one topic to preview your packet.'}</article>`
 }
+
+
 
 function sources(){return `<article class=card><h2>Training draft</h2><p>For education and clinician review. No diagnostic scoring, dosing recommendations or comprehensive interaction screening. Exercises are examples, not validated treatment protocols. Review current labels, individual risk and local guidance before sharing.</p>
 <h3>Conditions and treatment</h3>${C.map((_,i)=>nim(i)).join(' · ')}<p>${link('https://www.nimh.nih.gov/health/topics/mental-health-medications','NIMH medication overview')} · ${link('https://pmc.ncbi.nlm.nih.gov/articles/PMC8149730/','ADHD and OCD case report and discussion')} · ${link('https://www.nccih.nih.gov/health/meditation-and-mindfulness-effectiveness-and-safety','NCCIH mindfulness and safety')} · ${link('https://ptsd.va.gov/professional/treat/txessentials/clinician_guide_meds.asp','VA PTSD guide')}</p>
