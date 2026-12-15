@@ -7,8 +7,21 @@
 .more summary{padding:14px 0;font-weight:600;color:#10635f}
 .more[open]{padding-bottom:16px}
 .clin{background:white}.clin p{font-size:14px}
-#lesson{margin:20px 0;max-width:960px}#lesson h2{margin-top:22px}
-@media(min-width:881px){.stage{position:sticky;top:18px}}
+
+#lesson{margin:20px 0;display:grid;grid-template-columns: minmax(215px, 27%) 1fr;gap:32px}
+#lesson>div:first-child{border-right:1px solid #dce5e2;padding-right:28px}
+#lesson .row{display:grid;gap:8px}
+#lesson button{text-align:left}
+#lesson p{line-height:1.65}
+.credit{display:block;margin:10px 0 0}
+.viewer{min-width:0}
+@media(max-width:880px){
+#lesson{display:block}
+#lesson>div:first-child{border:none;padding:0;margin-bottom:22px}
+#lesson .row{grid-template-columns:1fr 1fr}
+#lesson button{padding:9px 4px;text-align:center;font-size:14px}
+}
+@media(min-width:881px){.viewer{position:sticky;top:18px;align-self:start}.viewer #view{height:clamp(400px,60vh,580px)}}
 @media print{section{break-inside:auto}p,.hint,.warn{break-inside:avoid}h3,b,label{break-after:avoid}article{font-size:10.5pt}}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
@@ -185,7 +198,7 @@ return `<details class=more><summary>In depth · ${title}</summary>${story.slice
 }
 function showLesson(n){
 lesson=n
-$('lesson').innerHTML='<label>Brain fundamentals · '+(n+1)+' of 4</label><div class=row>'+['Neural signals','Learning','Reading MRI','Brain networks'].map((s,i)=>'<button class="'+(i===n?'on':'')+'" onclick="showLesson('+i+')">'+s+'</button>').join('')+'</div><h2>'+lessons[n][0]+'</h2>'+lessons[n].slice(1).map(p=>'<p>'+p+'</p>').join('')+'<small>'+[synRef,evidence[1][0],brainRef,evidence[0][0]][n]+'</small>'
+$('lesson').innerHTML='<div><label>Brain fundamentals · '+(n+1)+' of 4</label><div class=row>'+['Neural signals','Learning','Reading MRI','Brain networks'].map((s,i)=>'<button class="'+(i===n?'on':'')+'" onclick="showLesson('+i+')">'+s+'</button>').join('')+'</div></div><div><h2>'+lessons[n][0]+'</h2>'+lessons[n].slice(1).map(p=>'<p>'+p+'</p>').join('')+'<small>'+[synRef,evidence[1][0],brainRef,evidence[0][0]][n]+'</small></div>'
 }
 function packetDetail(){let y=scrollY;detailed=!detailed;go(4);scrollTo(0,y)}
 
@@ -231,8 +244,8 @@ const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 let yaw=.22,pitch=.22,zoom=1,offset=[98,134,72],dims=[197,233,189],axes=['Sagittal','Coronal','Axial']
 function atlas(){
 let i=sel[0],v=R[i];cut=v[axis+1]
-$('app').innerHTML+=`<div class=grid><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85)">−</button><button onclick="scaleBy(1.18)">+</button></div></div>'}</div>
-<aside class=card><label for=region>Anatomy · 12 landmarks</label><select id=region onchange="go(0,this.selectedIndex)">${R.map(([n],j)=>'<option '+(j===i?'selected':'')+'>'+n+'</option>').join('')}</select><h2>${v[4]}</h2><p>${v[5]}</p><h3>Connections</h3><p>${v[6]}</p>${teach(0,i)}<button class=chip onclick="mode=${1-mode};go(0)">${mode?'Return to surface':'Locate on MRI'} →</button><hr><small>Approximate landmark · ${i>=7?'Deep structure shown through the surface.':'One representative location shown.'} Color indicates proximity, not a boundary.</small>${related(0,i).length?'<h3>Related conditions</h3>'+chips(1,related(0,i)):''}</aside></div><small>ICBM 152 · Population-average MRI · McGill University · No patient scan</small>`
+$('app').innerHTML+=`<div class=grid><div class=viewer><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85)">−</button><button onclick="scaleBy(1.18)">+</button></div></div>'}</div>
+<small class=credit>ICBM 152 · Population-average MRI · McGill University · No patient scan</small></div><aside class=card><label for=region>Anatomy · 12 landmarks</label><select id=region onchange="go(0,this.selectedIndex)">${R.map(([n],j)=>'<option '+(j===i?'selected':'')+'>'+n+'</option>').join('')}</select><h2>${v[4]}</h2><p>${v[5]}</p><h3>Connections</h3><p>${v[6]}</p>${teach(0,i)}<button class=chip onclick="mode=${1-mode};go(0)">${mode?'Return to surface':'Locate on MRI'} →</button><hr><small>Approximate landmark · ${i>=7?'Deep structure shown through the surface.':'One representative location shown.'} Color indicates proximity, not a boundary.</small>${related(0,i).length?'<h3>Related conditions</h3>'+chips(1,related(0,i)):''}</aside></div>`
 $('app').insertAdjacentHTML('beforeend','<div class=card id=lesson></div>');showLesson(lesson)
 let canvas=document.querySelector('canvas')
 if(mode){
