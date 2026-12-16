@@ -87,6 +87,21 @@ meter{display:block;width:100%}
 body.dark .warn a{color:#15584d}.dark .warn small{color:#694613}.dark .stage small{color:#d9e6e7}
 @media(max-width:500px){#bar{display:grid;grid-template-columns:auto 1fr}#bar>button{grid-column:1/-1;justify-self:start}#bar>.row{flex-wrap:nowrap;gap:4px}#bar button{padding:7px 5px}#bar small{display:none}.present #bar{display:flex}header strong{font-size:16px}}
 @media print{.leaf label{font-size:11px}.leaf .hint{border-left:2px solid}.line{break-inside:avoid}}
+
+body:has(.switchView button:nth-child(2).on){--mode:#395fae;--shade:#e7edff}
+body:has(.switchView button:nth-child(3).on){--mode:#784575;--shade:#f8e8f5}
+body{--mode:#116d64;--shade:#dff4ee}
+#bar .switchView{background:var(--paper);border:1px solid var(--rule);border-radius:11px;padding:4px;gap:2px}
+#bar .switchView button{border:0;padding:7px 11px}
+#bar .switchView .on,.paths .primary{background:var(--mode)}
+.focusBox{background:var(--shade);border-left:3px solid var(--mode);padding:16px;margin:15px 0;border-radius:6px 12px 12px 6px;color:#183238}
+.focusBox label,.focusBox a{color:var(--mode)}.focusBox small{color:#425965}
+.focusBox p:last-child{margin-bottom:0}
+.connection{margin:10px 0}.connection button{margin-bottom:6px}
+.paths .card{height:100%}.viewhero .chip{background:white;color:#123e40}
+body:has(.switchView button:nth-child(2).on) .viewhero{background:linear-gradient(120deg,#0d2342,#264d84)}
+body:has(.switchView button:nth-child(3).on) .viewhero{background:linear-gradient(120deg,#231e37,#583755)}
+@media(max-width:600px){#bar .switchView button{padding:7px 5px}.viewhero h1{font-size:26px}}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -482,7 +497,7 @@ if(k===3)sel[3]=C[sel[1]][6][0]
 if(k===7){let d=C[sel[1]][5][0];chemical=[0,1,2,2,0,0][d]??0;drug=d<5?d:-1}
 go(k)
 }
-function setLevel(i){level=i;go(page)}
+function setLevel(i){level=i;if(page===4&&i!==2)detailed=i===1;go(page)}
 function decorate(k){
 document.body.classList.toggle('present',presenting)
 let idx=tour.findIndex(x=>x[0]===k);slide=idx<0?0:idx
@@ -796,7 +811,7 @@ return '<div class=pick><input type=search placeholder="'+empty+'" aria-label="'
 function narrow(input){let n=0;input.nextElementSibling.querySelectorAll('button').forEach(b=>{b.hidden=!(b.textContent+' '+b.dataset.find).toLowerCase().includes(input.value.toLowerCase());if(!b.hidden)n++});input.nextElementSibling.querySelector('small').hidden=!!n}
 const idsFor=k=>datasets[k].map((_,i)=>i)
 function chooseTopic(i){go(page,i);if(smallScreen())document.querySelector('.vlib aside')?.scrollIntoView()}
-function infoBlock(k,i){
+function oldInfoBlock(k,i){
 let v=db[k][i],deepText=deep[k][i]
 let original=k===1?i<8:i<6
 return '<label>'+(k===1?v[1]:v[1]+' · '+brands[i])+'</label><h2>'+v[0]+'</h2>'+(k===1?'<p>'+v[2]+'</p><div class=hint><b>Brain systems to explore</b><p>'+v[3]+'</p><small>'+disclose+'</small></div><p>'+v[7]+'</p>':'<p><b>Example US indications</b> · '+uses[i]+'. Check age, formulation and current labeling.</p>'+rxNote(i))+
@@ -805,7 +820,7 @@ return '<label>'+(k===1?v[1]:v[1]+' · '+brands[i])+'</label><h2>'+v[0]+'</h2>'+
 }
 function library(k){
 let i=sel[k],v=db[k][i]
-$('app').insertAdjacentHTML('beforeend','<div class="grid library vlib"><div class=card>'+pickList(k,idsFor(k),'chooseTopic',[i],'Search '+mapNames[k].toLowerCase())+'</div><aside class=card>'+add(k,i)+infoBlock(k,i)+(k===1?'<h3>Explore related functions</h3>'+chips(0,v[4])+(v[5].length?'<h3>Medication examples</h3>'+chips(2,v[5]):'')+'<h3>Supporting skills</h3>'+chips(3,v[6])+'<p><small>Skills are optional supports. A link does not imply a specific therapy or medicine is suitable.</small></p><div class=row><button onclick="compareThis('+i+')">Compare conditions</button>'+gotoButton(11)+'</div>'+(i<2?'<div class=hint>'+mixed+'</div>':'')+provenance(framework(i)+' · '+conditionSource(i)+' · '+link(i===19?refBook:dsm,'Classification')):'<div id=timebox>'+rxTime(i)+'</div><button onclick="if(!picks[2].includes('+i+'))picks[2].push('+i+');go(12)">Include in medication review →</button><h3>Discussion topics</h3>'+chips(1,related(2,i))+review([i],picks[1])+provenance(labelLink(i)))+'</aside></div>')
+$('app').insertAdjacentHTML('beforeend','<div class="grid library vlib"><div class=card>'+pickList(k,idsFor(k),'chooseTopic',[i],'Search '+mapNames[k].toLowerCase())+'</div><aside class=card>'+add(k,i)+viewInfo(k,i)+(k===1?'<h3>Explore related functions</h3>'+chips(0,v[4])+(v[5].length?'<h3>Medication examples</h3>'+chips(2,v[5]):'')+'<h3>Supporting skills</h3>'+chips(3,v[6])+'<p><small>Skills are optional supports. A link does not imply a specific therapy or medicine is suitable.</small></p><div class=row><button onclick="compareThis('+i+')">Compare conditions</button>'+gotoButton(11)+'</div>'+(i<2?'<div class=hint>'+mixed+'</div>':'')+provenance(framework(i)+' · '+conditionSource(i)+' · '+link(i===19?refBook:dsm,'Classification')):'<div id=timebox>'+rxTime(i)+'</div><button onclick="if(!picks[2].includes('+i+'))picks[2].push('+i+');go(12)">Include in medication review →</button><h3>Discussion topics</h3>'+chips(1,related(2,i))+review([i],picks[1])+provenance(labelLink(i)))+'</aside></div>')
 }
 function rxTime(i){return i<6?timeline(i):'<h3>Follow-up timeline</h3><div class=hint><b>Before starting</b><p>Confirm the reason for treatment, baseline symptoms and other medicines.</p><b>Early changes</b><p>Track '+D[i][3].toLowerCase()+' Seek help promptly for warning signs.</p><b>At review</b><p>'+D[i][4]+'</p>Ask about expected onset and duration for your specific product. Do not use elapsed time to plan a switch.</div>'}
 function chooseReview(i){toggleHere(2,i)}
@@ -889,7 +904,7 @@ stopPlay();halt();clearFlow();document.body.classList.remove('openNav');$('searc
 if(k===0||k===3||k===5||k===6||k===7){baseGo(k,i);if(k===3){$('app').querySelector('.list').hidden=presenting}}
 else{
 page=k;$('app').innerHTML='<div class=no><h1>'+mapNames[k]+'</h1></div>'
-if(k===9)$('app').innerHTML=home()
+if(k===9)$('app').innerHTML=frontPage()
 else if(k===1||k===2)library(k)
 else if(k===4)packet2()
 else if(k===8)symptomPage()
@@ -912,12 +927,76 @@ if(k===7&&document.body.classList.contains('quiet'))document.querySelector('svg'
 rail(k);$('packet').textContent='Packet · '+(picks.flat().length+extras.length)
 if(!presenting)$('bar').insertAdjacentHTML('afterbegin','<div class=row><button onclick="if(historyStack.length){let [k,i]=historyStack.pop().split(\':\').map(Number);go(k,i<0?undefined:i,true)}" '+(!historyStack.length?'disabled':'')+'>← Back</button><small>'+ (groups.find(g=>g.includes(k))?.[0]||'Safety')+' / '+mapNames[k]+'</small><button id=star onclick="toggleStar()">'+(stars.includes(currentToken)?'★ Saved':'☆ Save')+'</button></div>')
 if(presenting&&[1,2].includes(k))document.querySelector('.vlib aside').insertAdjacentHTML('afterbegin','<select aria-label="Presentation topic" onchange="go('+k+',this.selectedIndex)">'+opts(db[k].map(x=>x[0]),sel[k])+'</select>')
-window.scrollTo(0,0)
+viewLayer(k);window.scrollTo(0,0)
 }
 function decorateShell(k){
 document.body.classList.toggle('present',presenting);slide=Math.max(0,tour.findIndex(x=>x[0]===k))
 $('bar').innerHTML=presenting?'<button onclick="tourStep(-1)">←</button><b>'+mapNames[k]+'</b><button onclick="tourStep(1)">Next →</button><button onclick="present()">Exit presentation</button>':'<div class=row>'+choose(['Everyday','In depth','Clinical'],level,'setLevel')+'</div><button onclick="present()">▸ Present to patient</button>'
 }
+
+const audience=['Everyday','In depth','Clinical']
+const fronts=[
+['For patients','Make sense of what you’re feeling','Describe what has changed, try a skill or prepare questions for a visit.',8,[[8,'Explore an experience','Choose symptoms and describe when they started.',11,13],[3,'Try a coping skill','Practice breathing, grounding or a thought exercise.',17,14],[4,'Prepare for a visit','Collect plain-language explanations and questions.',1,2]]],
+['For students','Follow a signal through the brain','Move from anatomy to communication between cells, then examine what a real recording can tell you.',0,[[0,'Map a connection','Explore landmarks, MRI slices and illustrative pathways.',14,1],[7,'Study a synapse','Follow a chemical message from release to clearance.',2,3],[6,'Interpret a recording','Compare recorded EEG and fMRI with a teaching simulation.',5,10]]],
+['For clinicians','Prepare for a clinical conversation','Compare presentations, review medication concerns and build a patient-facing discussion guide.',10,[[10,'Compare presentations','Examine overlap, course and questions for assessment.',8,11],[12,'Review medicines','Check selected interactions, adverse effects and monitoring topics.',2,5],[4,'Plan the conversation','Review the packet separately from clinical prompts.',13,17]]]]
+function frontPage(){
+let [aud,title,desc,first,paths]=fronts[level]
+return `<div class="hero viewhero"><div><label>${aud} · ${audience[level]}</label><h1>${title}</h1><p>${desc}</p><div class=row><button class=primary onclick="go(${first})">${mapNames[first]} →</button>${gotoButton(level===0?0:level===1?6:12)}</div></div><img src="${thumbs[[0,8,11][level]]}" alt="Illustrative landmark"></div><div class="cols paths">${paths.map(([k,n,s,a,b],j)=>`<div class=card><label>0${j+1} / ${mapNames[k]}</label><h3>${n}</h3><p>${s}</p><button class=primary onclick="go(${k})">Open ${mapNames[k].toLowerCase()} →</button><hr><div class=row>${gotoButton(a)}${gotoButton(b)}</div></div>`).join('')}</div><div class="card below"><label>Choose a different starting point</label><div class=row>${fronts.map(([s],i)=>'<button class="'+(i===level?'on':'')+'" onclick="setLevel('+i+')">'+s+' · '+audience[i]+'</button>').join('')}</div><p>Changing views keeps your selections. Clear the session between people. Screening results and private worksheet responses stay out of the packet.</p></div>`
+}
+const viewsBox=(title,content)=>'<div class="focusBox no"><label>'+audience[level]+' · '+title+'</label>'+content+'</div>'
+function connections(ids){return ids.map(i=>'<div class=connection><button class=chip onclick="go(0,'+i+')">'+R[i][0]+' ↗</button><p>'+R[i][6]+'</p></div>').join('')}
+function diffFor(i){
+let list=symptoms.filter(s=>s[1].includes(i)),others=[...new Set(list.flatMap(s=>s[1]))].filter(j=>j!==i)
+return (list.length?'<h3>Experiences to clarify</h3><p>'+list.map(s=>s[0]).join(' · ')+'</p>':'')+(others.length?'<h3>Compare shared features</h3><div class=row>'+others.slice(0,5).map(j=>'<button class=chip onclick="cmp=['+i+','+j+'];go(10)">'+C[j][0]+' ↗</button>').join('')+'</div><small>Shared entries in this library are unranked and do not establish a differential diagnosis.</small>':'')
+}
+function clinicalReview(i){
+let v=D[i],partners=pairs.filter(p=>p.slice(0,2).includes(i))
+return viewsBox('Medication reconciliation','<p><b>US indication examples</b> · '+uses[i]+'</p><p>'+labelLink(i)+'</p><b>Priority checks</b><p>'+v[4]+' '+classCaution(i)+'</p>'+(partners.length?'<h3>Specific interaction examples</h3>'+partners.map(([a,b,s])=>'<p><b>'+D[i===a?b:a][0]+'</b> · '+s+'</p>').join(''):'<p>Check the full product label. The library cannot clear this medicine for coadministration.</p>')+'<div class=row>'+gotoButton(12,'Review selected medicines')+'</div>')
+}
+function viewInfo(k,i){
+let v=db[k][i],d=deep[k][i],orig=k===1?i<8:i<6
+let heading='<label>'+(k===1?v[1]:v[1]+' · '+brands[i])+'</label><h2>'+v[0]+'</h2>'
+if(k===1){
+let example=d[orig?2:1]
+if(!level)return heading+'<p>'+v[2]+'</p>'+viewsBox('What it can feel like','<p>'+example+'</p><b>'+d[3]+'</b>')+'<h3>What might help</h3><p>'+v[7]+'</p>'
+if(level===1)return heading+'<p>'+v[2]+'</p><h3>'+(orig?d[0]:'How the experience can affect daily life')+'</h3><p>'+(orig?d[1]:example)+'</p>'+viewsBox('Follow the network','<p>'+disclose+'</p>'+connections(v[4]))+(orig?'<p>'+example+'</p>':'')+'<h3>How support fits in</h3><p>'+v[7]+'</p><p>'+d[3]+'</p>'
+return heading+viewsBox('Assessment prompts','<p><b>'+framework(i)+'</b></p><p>'+v[2]+'</p><p>'+(orig?d[4]:'Establish the course, change from baseline and functional impact. '+v[7])+'</p><b>'+d[3]+'</b>'+diffFor(i))+'<h3>Context and safety</h3><p>Review physical contributors, substances, recent treatment changes and immediate risks. Document what is still uncertain.</p><div class=row>'+gotoButton(11)+gotoButton(15)+'</div><h3>Care discussion</h3><p>'+(orig?v[7]:example)+'</p>'
+}
+if(level===0)return heading+'<p><b>What it may help with</b> · '+uses[i]+'</p>'+rxNote(i)+viewsBox('Ask at your visit','<b>'+d[3]+'</b>')
+if(level===2)return heading+clinicalReview(i)+'<h3>Effect and tolerability</h3><p>'+v[2]+' '+v[3]+'</p>'+(orig?'<p>'+d[4]+'</p>':'')
+let chem=transmit.map((t,j)=>t[4].includes(i)?j:-1).filter(j=>j>=0)
+return heading+'<p>'+uses[i]+'</p>'+viewsBox('Mechanism and response','<p>'+(orig?d[1]:v[2])+'</p>'+(orig?'<p>'+d[2]+'</p>':'')+chem.map(j=>'<button class=chip onclick="chemical='+j+';scale=2;model('+i+')">Animate '+transmit[j][0]+' ↗</button>').join(' '))+'<h3>Other medicines in this class</h3>'+chips(2,idsFor(2).filter(j=>D[j][1]===v[1]&&j!==i))+'<small>Library grouping only. Products are not interchangeable.</small><h3>Effects to monitor</h3><p>'+v[3]+' '+v[4]+' '+classCaution(i)+'</p>'
+}
+function viewLayer(k){
+let t=$('bar').querySelectorAll('.row')
+if(!presenting&&t.length>1){t[1].classList.add('switchView');[...t[1].children].forEach((b,i)=>{b.title=['Plain language and practical next steps','Mechanisms, connections and evidence','Assessment, monitoring and safety'][i]})}
+if([5,15,16].includes(k)&&!presenting){t[1].hidden=true;return}if(k===9||presenting)return
+let attach=(where,what,pos='afterend')=>{let node=document.querySelector(where);if(node)node.insertAdjacentHTML(pos,what)}
+let app='#app .no>h1',f=viewsBox
+if(k===0){
+let i=sel[0],v=R[i],d=deep[0][i],more=document.querySelector('aside .more')
+if(!level){more.open=false;attach('aside h2',f('Try picturing this','<p>'+d[2]+'</p><b>'+d[3]+'</b>'));return}
+if(level===2){more.open=false;attach('aside h2',f('Functional interview','<p>'+d[3]+'</p><p>Ask for a recent example involving '+v[4].toLowerCase()+'. What changed from baseline? Compare settings, demands and compensatory strategies.</p><small>Function is distributed. Do not infer a lesion or diagnosis from this marker.</small>'+gotoButton(11,'Review other causes')))}
+else{more.open=true;attach('aside h2',f('Trace a pathway',chips(0,d[4])+'<button onclick="flowLayer(1)">View neural signals →</button>'))}
+}
+if(k===3){let el=$('studio').parentElement,details=document.querySelector('.more:not(:has(#studio))')
+if(!level){el.open=true;details.open=false}
+if(level===2){details.open=false;attach('#studio',f('Facilitation','<p>'+deep[3][sel[3]][4]+'</p><b>'+deep[3][sel[3]][3]+'</b>'),'beforebegin');el.open=true}}
+if(k===8&&level){let ids=sxPick.length?sxPick:[sx],cs=[...new Set(ids.flatMap(i=>symptoms[i][1]))]
+attach(document.querySelector('#result>.warn')?'#result>.warn':'#result>.row',level===1?f('Functions and context','<p>'+disclose+'</p>'+connections([...new Set(ids.flatMap(i=>symptoms[i][2]))].slice(0,3))):f('Interview priorities','<p>Clarify the first change, baseline, duration, functional impairment and safety. Separate medication timing from symptom onset.</p>'+ids.slice(0,4).map(i=>'<p><b>'+symptoms[i][0]+'</b> · '+symptoms[i][4]+'</p>').join('')+'<div class=row>'+gotoButton(11)+gotoButton(12)+(cs.length>=2?'<button onclick="cmp=['+cs.slice(0,3)+'];go(10)">Compare selected overlaps</button>':'')+'</div>'))}
+if(k===10&&level)document.querySelectorAll('#app .cols>.card').forEach((card,j)=>{let i=cmp[j];if(i==null||i>=43)return;card.querySelector('select').insertAdjacentHTML('afterend',level===1?f('Network examples',chips(0,C[i][4])+'<p>'+C[i][3]+'</p>'):f('Clarify course','<p>'+framework(i)+'</p><p>'+deep[1][i][4]+'</p>'+conditionSource(i)))})
+if(k===4){attach('#app>.no.card',f('Packet settings',level===2?'Review the selected medicines, indications and red flags before printing. Clinical prompts never enter the patient guide. '+gotoButton(12):level?'The detailed packet adds examples and questions. You can adjust the printed version separately below.':'Use the overview for a short visit summary. Check the print preview before sharing.'),'afterbegin')}
+if(!level)return
+if(k===6){let msg=recorded===2?['Compare the same lead and elapsed time across the two recordings. Look for regular spacing, then check a different lead.','Consider movement, blinking and muscle artifacts. These short traces cannot establish a diagnosis or characterize a patient.']:recorded?['Jump to a cue. Watch several samples before comparing the signal with the rest period. The response is delayed.','Review motion, baseline choice and temporal lag. Raw signal differences do not establish task-specific activation.']:[experiences[experience][3][1],deep[1][experiences[experience][4]][4]]
+attach('#app>.strip',f(level===1?'Observation exercise':'Interpretation limits',msg[level-1]))}
+if(k===7&&level===2)attach('#app>.strip',f('Linked prescribing information',transmit[chemical][4].map(i=>labelLink(i)).join('<br>')||'No corresponding agent is simulated in this library. Review the full medication history.'))
+if(k===11)attach('aside h2',level===1?f('Compare other explanations',medical.filter((_,j)=>j!==extraTopic).slice(0,3).map(([n,s])=>'<p><b>'+n+'</b> · '+s+'</p>').join('')):f('History and review','Document onset, comorbid illness, substance exposure and medication timing. Check for a sudden change requiring urgent assessment. '+gotoButton(12)))
+if(k===12)attach('aside h2',level===1?f('Review each agent',picks[2].map(i=>'<p><b>'+D[i][0]+'</b> · '+D[i][2]+'</p>').join('')||'Choose medicines to compare their intended effects.'):f('Reconciliation checklist','Confirm indication, dose, timing, formulation and as-needed use. Review duplicate therapy, organ function, nonprescription products and monitoring ownership.'+picks[2].map(i=>'<p>'+labelLink(i)+'</p>').join('')))
+if(k===13)attach(app,level===1?f('How the scores work','Each question contributes 0–3 points for frequency over two weeks. The two scales are scored separately. A positive result calls for further assessment.'):f('Follow-up','Review distress, impairment, prior episodes, mood elevation and safety separately from scores. Document follow-up for a positive screen. '+screenRef))
+if(k===14)attach('#app>.strip',level===1?f('Study the sequence',topics[bodyIndex][2].join(' ')):f('Teach-back','Ask the person to describe '+topics[bodyIndex][0].toLowerCase()+' in their own words. Clarify which parts are schematic and what they notice in daily life.'))
+if(k===17)document.querySelectorAll('#app .cols>.card').forEach((el,i)=>el.insertAdjacentHTML('beforeend',f(level===1?'Why it helps':'Facilitation',deep[3][i][level===1?1:4])))
+}
+
 
 setup()
 </script></html>
