@@ -39,7 +39,7 @@ textarea{display:block;width:100%;min-height:54px;border:1px solid #bfd4cf;borde
 @media(max-width:1210px){nav{order:4;width:100%;justify-content:center}}
 @media(max-width:880px){nav{justify-content:flex-start;flex-wrap:wrap;gap:3px}nav button{padding:6px 8px;font-size:13px}.cols{grid-template-columns:1fr;gap:0}.cols .hint{margin:5px 0}.grid>*{min-width:0}.row{gap:6px}.strip button{padding:7px 9px}}
 @media print{#bar{display:none}body:has(#studio) .library{display:block}body:has(#studio) .library .list,body:has(#studio) .library>.card:last-child>*:not(h2):not(:has(#studio)),body:has(#studio) summary{display:none}textarea{border:none;field-sizing:content;resize:none}}
-</style>
+.flowbar{margin-top:12px}.flowbar #motion{margin-left:auto}@media(max-width:600px){.stage button{padding:7px;font-size:12px}.stage .row{gap:4px}}</style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
 
@@ -115,7 +115,7 @@ function toggle(k,i){let a=picks[k];if(a.includes(i))a.splice(a.indexOf(i),1);el
 function related(k,i){return C.flatMap((c,j)=>c[k===0?4:k+3].includes(i)?[j]:[])}
 const disclose='These are examples of systems studied across groups. Many networks contribute, and individual experiences vary.'
 function go(k,i){
-stopPlay();halt();practiceStep=0;page=k;if(i!=null){sel[k]=i;if(!k){mode=0;axis=0}}
+clearFlow();stopPlay();halt();practiceStep=0;page=k;if(i!=null){sel[k]=i;if(!k){mode=0;axis=0}}
 document.querySelector('nav').innerHTML=names.slice(0,4).map((n,j)=>`<button class="${k===j?'on':''}" onclick="go(${j})">${n}</button>`).join('')
 let count=picks.flat().length
 $('packet').textContent='Patient packet · '+count
@@ -441,15 +441,110 @@ if(presenting&&[1,2,3].includes(k)){document.querySelector('.library>.card:last-
 if(presenting){document.querySelectorAll('.clin').forEach(el=>el.remove());if(k<=3){let el=document.querySelector('.more:not(:has(#studio))');if(el)el.insertAdjacentHTML('beforebegin','<p class=hint>'+deep[k][sel[k]][3]+'</p>')}}
 }
 
+let layer=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,rafId,flowGroup,shell,depthMesh,flowTime=0
+function clearFlow(){
+cancelAnimationFrame(rafId)
+if(!flowGroup)return
+scene.remove(flowGroup)
+let mats=new Set
+flowGroup.traverse(o=>{if(o.geometry&&o.geometry!==mesh.geometry)o.geometry.dispose();if(o.material)mats.add(o.material)})
+mats.forEach(m=>m.dispose())
+marker.visible=true;mesh.visible=true;flowGroup=null
+}
+function flowLayer(n){layer=n;mode=2;go(0)}
+function flowView(){
+let neural=layer===1,region=sel[0],targets=deep[0][region][4]
+flowGroup=new THREE.Group();scene.add(flowGroup)
+mesh.visible=false;marker.visible=false
+let skin=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true,blending:THREE.AdditiveBlending,vertexShader:`
+varying vec3 N;
+void main(){N=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`
+varying vec3 N;
+void main(){vec3 n=normalize(N);float rim=pow(1.-abs(n.z),2.);float l=abs(dot(n,normalize(vec3(-.35,.8,.48))));gl_FragColor=vec4(.22,.72,.96,.013+.058*l+.205*rim);}`})
+let ghost=new THREE.Mesh(mesh.geometry,skin);ghost.renderOrder=4;flowGroup.add(ghost)
+let particles=[],nodes=[],V=THREE.Vector3
+function route(coords,radius,color,speed,offset){
+let path=new THREE.CatmullRomCurve3(coords.map(q=>new V(...q))),pipe=new THREE.Mesh(new THREE.TubeGeometry(path,52,radius,7,false),new THREE.MeshBasicMaterial({color,transparent:true,opacity:neural?.48:.77,depthWrite:false}))
+flowGroup.add(pipe)
+let len=path.getLength()
+for(let j=0;j<Math.max(1,Math.floor(len/48));j++)particles.push({path,rate:speed/len,start:offset+j/Math.max(1,Math.floor(len/48))})
+}
+if(!neural){
+route([[0,-21,-42],[0,-19,-32],[0,-17,-22],[0,-17,-10]],1.5,0xff9469,19,0)
+for(let s of [-1,1]){
+let branch=(p,r=1,c=0xff815f)=>route(p.map(([x,y,z])=>[s*x,y,z]),r,c,22,particles.length*.37)
+branch([[9,-39,-67],[11,-35,-55],[6,-24,-45],[0,-21,-42]],1.2)
+branch([[23,-12,-63],[22,-9,-43],[15,0,-32],[9,6,-23],[12,0,-16],[15,4,-7]],1.7)
+branch([[15,4,-7],[23,5,-6],[34,4,-7],[41,-4,0],[48,-13,9],[51,-28,14],[52,-45,25],[44,-63,32]],1.35)
+branch([[15,4,-7],[6,10,-5],[3,23,1],[4,34,11],[5,29,25],[5,5,34],[6,-24,37],[8,-49,35]],1.12)
+branch([[0,-17,-10],[13,-19,-10],[21,-30,-9],[16,-50,-4],[14,-72,4],[9,-92,6]],1.13)
+let twigs=[
+[[41,-4,0],[46,12,12],[43,34,18],[31,52,8]],
+[[46,12,12],[48,17,24],[40,23,42],[31,22,51]],
+[[43,34,18],[29,43,30],[17,49,32]],
+[[48,-13,9],[53,-7,22],[45,-5,40],[32,-8,57]],
+[[51,-28,14],[55,-23,28],[44,-27,48],[28,-30,61]],
+[[52,-45,25],[45,-46,44],[29,-53,56],[15,-57,60]],
+[[41,-4,0],[52,-5,-13],[56,-19,-20],[51,-36,-20]],
+[[51,-28,14],[58,-32,-1],[55,-55,-5],[44,-69,5]],
+[[52,-45,25],[49,-58,17],[36,-72,13],[25,-84,19]],
+[[4,34,11],[8,46,18],[14,56,9]],
+[[5,29,25],[9,28,40],[12,18,56]],
+[[5,5,34],[10,1,52],[12,-13,66]],
+[[6,-24,37],[8,-28,53],[11,-39,65]],
+[[8,-49,35],[11,-60,48],[19,-66,46]],
+[[21,-30,-9],[28,-39,-17],[33,-58,-12]],
+[[16,-50,-4],[25,-66,-4],[24,-83,-6]],
+[[14,-72,4],[15,-75,17],[12,-82,24]],
+[[0,-17,-22],[14,-29,-23],[23,-43,-27],[33,-64,-27]],
+[[6,-24,-45],[13,-39,-44],[18,-56,-49],[22,-70,-41]]]
+twigs.forEach(p=>branch(p,.67,0xff9479))
+}
+}else{
+let point=i=>R[i].slice(1,4),a=point(region)
+for(let [j,id] of targets.entries()){
+let b=point(id)
+for(let v=-2;v<=2;v++){
+let t=v*2,mid=b.map((x,k)=>(x+a[k])*.5+[7+t,2*t,10-t][k])
+route([a,mid,b],v===0?.7:.26,j%2?0x95a1ff:0x48e1cc,29,v*.17)
+}}
+for(let i of [region,...targets]){
+let ball=new THREE.Mesh(new THREE.SphereGeometry(i===region?4:2.8,20,16),new THREE.MeshBasicMaterial({color:i===region?0xffdd98:0x90fffa}))
+ball.position.set(...point(i));flowGroup.add(ball);nodes.push(ball)
+}}
+let geo=new THREE.BufferGeometry(),buf=new THREE.BufferAttribute(new Float32Array(particles.length*3),3)
+geo.setAttribute('position',buf)
+let spark=new THREE.Points(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize='+Math.round(15*Math.min(devicePixelRatio,2))+'.;}',fragmentShader:'void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4('+(neural?'.63,1.,1.':'1.,.78,.38')+',pow(max(0.,1.-d),3.)*1.65);}' }))
+spark.frustumCulled=false;spark.renderOrder=5;flowGroup.add(spark)
+let view=$('view')
+view.insertAdjacentHTML('beforebegin','<div class="row flowbar">'+choose(['Arterial flow','Neural signals'],layer,'flowLayer')+'<button id=motion></button></div>')
+view.insertAdjacentHTML('afterend','<small style="display:block;margin-bottom:10px">'+(neural?'Gold · '+R[region][0]+'　→　Mint · '+targets.map(i=>R[i][0]).join(' / '):'Coral · illustrative arterial branches　 •　 Gold · direction of flow')+'</small>')
+document.querySelector('.credit').innerHTML='X-ray style illustration · MRI-derived surface · Routes and speeds are schematic.'
+document.querySelector('aside').insertAdjacentHTML('afterbegin',neural?'<label>Neural signals</label><h2>Communication between regions</h2><p>Choose a landmark below to see examples of connected regions. Pulses trace a teaching sequence. These curves do not represent measured nerve fibers or one-way connections.</p><hr>':'<label>Arterial circulation</label><h2>How blood reaches the brain</h2><p>Follow the dots upward. Internal carotid arteries supply much of the front and sides. Two vertebral arteries join to form the basilar artery, helping supply the brainstem, cerebellum and back of the brain.</p><small>Simplified arteries only. These paths are drawn for teaching, not extracted from a vessel scan. '+link('https://www.ncbi.nlm.nih.gov/books/NBK549894/','Vascular anatomy')+'</small><hr>')
+$('pin').hidden=true
+let last=0,tmp=new V()
+function paint(now){
+if(!flowGroup)return
+if(!paused&&last)flowTime+=Math.min(.08,(now-last)/1000)
+last=now
+particles.forEach(({path,start,rate},i)=>{path.getPointAt((start+2+flowTime*rate)%1,tmp);buf.setXYZ(i,tmp.x,tmp.y,tmp.z)})
+nodes.forEach((o,j)=>o.scale.setScalar(1+.11*Math.sin(flowTime*3-j)))
+buf.needsUpdate=true;renderer.render(scene,camera)
+if(!paused)rafId=requestAnimationFrame(t=>{if(t-last>=32)paint(t);else rafId=requestAnimationFrame(paint)})
+}
+function refresh(){cancelAnimationFrame(rafId);last=0;$('motion').textContent=paused?'▶ Play':'Ⅱ Pause';paint(performance.now())}
+$('motion').onclick=()=>{paused=!paused;refresh()};refresh()
+}
+
 
 let yaw=.22,pitch=.22,zoom=1,offset=[98,134,72],dims=[197,233,189],axes=['Sagittal','Coronal','Axial']
 function atlas(){
 let i=sel[0],v=R[i];cut=v[axis+1]
-$('app').innerHTML+=`<div class=grid><div class=viewer><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85)">−</button><button onclick="scaleBy(1.18)">+</button></div></div>'}</div>
-<small class=credit>ICBM 152 · Population-average MRI · McGill University · No patient scan</small></div><aside class=card><label for=region>Anatomy · 12 landmarks</label><select id=region onchange="go(0,this.selectedIndex)">${R.map(([n],j)=>'<option '+(j===i?'selected':'')+'>'+n+'</option>').join('')}</select><h2>${v[4]}</h2><p>${v[5]}</p><h3>Connections</h3><p>${v[6]}</p>${teach(0,i)}<button class=chip onclick="mode=${1-mode};go(0)">${mode?'Return to surface':'Locate on MRI'} →</button><hr><small>Approximate landmark · ${i>=7?'Deep structure shown through the surface.':'One representative location shown.'} Color indicates proximity, not a boundary.</small>${related(0,i).length?'<h3>Related conditions</h3>'+chips(1,related(0,i)):''}</aside></div>`
+$('app').innerHTML+=`<div class=grid><div class=viewer><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices','X-ray'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode===1?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85)">−</button><button onclick="scaleBy(1.18)">+</button></div></div>'}</div>
+<small class=credit>ICBM 152 · Population-average MRI · McGill University · No patient scan</small></div><aside class=card><label for=region>Anatomy · 12 landmarks</label><select id=region onchange="sel[0]=this.selectedIndex;go(0)">${R.map(([n],j)=>'<option '+(j===i?'selected':'')+'>'+n+'</option>').join('')}</select><h2>${v[4]}</h2><p>${v[5]}</p><h3>Connections</h3><p>${v[6]}</p>${teach(0,i)}<button class=chip onclick="mode=${mode===1?0:1};go(0)">${mode===1?'Return to surface':'Locate on MRI'} →</button><hr><small>Approximate landmark · ${i>=7?'Deep structure shown through the surface.':'One representative location shown.'} ${mode===2?'Use Neural signals to trace example connections.':'Color indicates proximity, not a boundary.'}</small>${related(0,i).length?'<h3>Related conditions</h3>'+chips(1,related(0,i)):''}</aside></div>`
 $('app').insertAdjacentHTML('beforeend','<div class=card id=lesson></div>');showLesson(lesson)
 let canvas=document.querySelector('canvas')
-if(mode){
+if(mode===1){
 let ctx=canvas.getContext('2d'),[u,w]=[[1,2],[0,2],[0,1]][axis],a=dims[u],b=dims[w],tmp=document.createElement('canvas');tmp.width=a;tmp.height=b
 draw=()=>{
 $('mm').textContent=cut+' mm';$('pin').hidden=true
@@ -481,11 +576,11 @@ for(let j=0;j<p.count;j++){let d=temp.fromBufferAttribute(p,j).distanceTo(pt);ne
 mesh.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3))
 draw=()=>{let W=canvas.clientWidth,H=canvas.clientHeight,r=103/zoom*Math.max(1,H/W);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H,false);Object.assign(camera,{left:-r*W/H,right:r*W/H,top:r,bottom:-r});camera.position.set(-400*Math.cos(yaw)*Math.cos(pitch),-18+400*Math.sin(yaw)*Math.cos(pitch),9+400*Math.sin(pitch));camera.lookAt(0,-18,9);camera.updateProjectionMatrix();renderer.render(scene,camera)
 let m=pt.clone().project(camera),pin=$('pin');pin.textContent=page===6?R[experiences[experience][1][phase]][0]:v[0];pin.style.left=Math.max(0,Math.min(W-pin.offsetWidth,(1+m.x)*W/2+9))+'px';pin.style.top=Math.max(0,Math.min(H-30,(1-m.y)*H/2-31))+'px'}
-let last;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};canvas.onpointermove=e=>{if(!last)return;yaw-=(e.clientX-last.clientX)*.01;pitch=Math.min(1.54,Math.max(-1.54,pitch+(e.clientY-last.clientY)*.01));last=e;draw()};canvas.onlostpointercapture=()=>last=null;canvas.onwheel=e=>{e.preventDefault();scaleBy(e.deltaY>0?.92:1.08)};draw()
+let last;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};canvas.onpointermove=e=>{if(!last)return;yaw-=(e.clientX-last.clientX)*.01;pitch=Math.min(1.54,Math.max(-1.54,pitch+(e.clientY-last.clientY)*.01));last=e;draw()};canvas.onlostpointercapture=()=>last=null;canvas.onwheel=e=>{e.preventDefault();scaleBy(e.deltaY>0?.92:1.08)};draw();if(mode===2)flowView()
 }
 function scaleBy(n){zoom=Math.max(.65,Math.min(3,zoom*n));draw()}
 window.onresize=()=>{if(!page||(page===6&&!recorded))draw()}
-new Response(new Blob([bytes(vol)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b=>{volume=new Uint8Array(b,352);if(!page&&mode)draw()})
+new Response(new Blob([bytes(vol)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(b=>{volume=new Uint8Array(b,352);if(!page&&mode===1)draw()})
 go(0)
 
 
