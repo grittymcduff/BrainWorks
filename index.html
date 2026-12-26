@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BrainWorks · Understanding a diagnosis</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BrainWorks · Explore symptoms, conditions and support</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142f38;font:15px/1.52 "Segoe UI",sans-serif}header,nav,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 4%;background:white;border-bottom:1px solid #dae3e2;justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}strong i{display:inline-block;background:#116e68;color:white;padding:2px 10px;border-radius:12px;font-style:normal;margin-right:8px}button,select,input{font:inherit;border:1px solid #d8e1df;background:white;border-radius:9px;padding:9px 14px;color:inherit;cursor:pointer;font-weight:500}button:hover,select:hover{border-color:#21aa99;color:#128073}nav button{border-color:transparent}nav .on,.chip{background:#def2ec;color:#11665d}.primary,.primary:hover,.on{background:#126c64;color:white}main{max-width:1430px;margin:auto;padding:30px 4%}h1,h2,h3,p{margin:0 0 13px}h1{font-size:34px;letter-spacing:-1.2px}h2{font-size:25px;line-height:1.24;letter-spacing:-.6px}h3{font-size:17px;margin-top:20px}small,footer{font-size:13px;color:#536b72}label,.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:#15746b;display:block;margin:0 0 10px}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:20px}.card,.stage{background:white;border:1px solid #dce5e2;border-radius:19px;padding:25px}.stage{position:relative;background:radial-gradient(ellipse at center,#284857,#101f2b 77%);color:#edf7fa;padding:17px;overflow:hidden;align-self:start}.stage button,.stage select{background:#223a48;border-color:#405763;color:white;font-size:13px;padding:8px 11px}.stage .on{background:#b2efdd;color:#112f37}.tools{justify-content:space-between}.stage small{color:#b8cfd5}#view{height:clamp(340px,48vh,570px);position:relative}canvas{width:100%;height:100%;touch-action:none;cursor:grab}#pin{position:absolute;background:#d1fff1;color:#0e554f;padding:4px 10px;border-radius:7px;pointer-events:none;font-size:13px;font-weight:600}select,input{max-width:100%}aside select,input[type=search]{width:100%;margin-bottom:20px}input[type=range]{accent-color:#83deca;flex:1;min-width:80px;padding:0}hr{border:0;border-top:1px solid #e1e9e8;margin:20px 0}.chip{padding:6px 10px;border-radius:8px;border:0;font-size:14px}.library{grid-template-columns:minmax(255px,1fr) 2.2fr}.list button{display:block;width:100%;text-align:left;margin:4px 0;border:0;padding:12px}.list small{display:block}.list .on small{color:#dcf7f5}.warn{background:#fff3da;color:#694613;border-left:4px solid #e8b450;padding:13px 17px;margin:14px 0;border-radius:6px}.warn p:last-child{margin:0}.hint{background:#eef6f5;padding:14px;border-radius:10px;margin:16px 0}footer{margin-top:20px}a{color:#106b67}article{max-width:840px;margin:auto}section{break-inside:avoid}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:12px}#preview{background:white} @media(max-width:880px){.grid{grid-template-columns:1fr}nav{order:3;width:100%;overflow:auto;flex-wrap:nowrap;gap:0}nav button{white-space:nowrap;padding:8px}.list{max-height:300px;overflow:auto}.card{padding:18px}main{padding:18px 3%}h1{font-size:28px}#view{height:350px}}
 @media print{body{background:white;font-size:11pt;color:black}header,footer,button,.no{display:none!important}main,.card{border:0;padding:0}.warn{border:1px solid;color:black}h2,h3{break-after:avoid}a{color:black}a:after{content:" (" attr(href) ")";font-size:9pt}article{max-width:none}}
@@ -133,6 +133,18 @@ body[data-section="1"] #bar .switchView{display:none}
 @media(max-width:500px){#storyBrowser{padding:0 14px 15px}.momentChoices{grid-template-columns:1fr}.storyButtons button{white-space:normal}}
 @media print{body:has(#singleStory)>*:not(#singleStory){display:none!important}body:has(#singleStory){display:block!important;margin:0!important;padding:0!important}#singleStory{display:block!important;color:#123!important;font:12pt/1.4 Arial}#singleStory h4{font-size:18pt;margin:15px 0}#singleStory hr{margin-top:30px;border-top:1px solid #888}#singleStory a{color:#134!important}}
 .youthStory{background:var(--tint);padding:16px;border-radius:14px;margin-bottom:14px}.youthStory blockquote,.learn blockquote{margin:12px 0 16px;border-left:3px solid var(--accent);padding-left:14px}.learn summary{cursor:pointer;font-weight:600}
+#menuHint{position:fixed;transform:translateY(-50%);display:flex;align-items:center;z-index:47;border-radius:10px;background:#095e59;box-shadow:0 3px 10px #06282e30}
+#menuHint:before{content:"";position:absolute;left:-5px;width:11px;height:11px;background:inherit;transform:rotate(45deg)}
+#menuHint button{position:relative;background:transparent;border:0;color:white;padding:0 4px;font:600 13px/1.12 "Segoe UI",sans-serif;width:94px;height:42px;white-space:normal}
+#menuHint button+button{width:32px;font-size:20px;font-weight:400}
+#menuHint button:focus-visible{outline:2px solid #ffc14a;outline-offset:-3px}
+header .menuGlow{outline:2px solid #138378;outline-offset:1px}
+@media print{#menuHint{display:none}}
+@media screen{header .menuGlow+strong{visibility:hidden}}
+.homeIntro{padding:clamp(22px,3.3vw,48px);margin-bottom:16px}.homeIntro h1{max-width:17ch}.homeIntro .knownGuide{background:transparent;color:#d6fff2;text-decoration:underline;text-underline-offset:4px;border:0;margin:15px 0 0;padding:5px 0;white-space:normal;text-align:left;line-height:1.5}.homeNote{max-width:94ch;color:var(--ink);margin:0 0 22px;padding-left:15px;border-left:3px solid #52b499}
+#guideChooser{color:var(--ink);background:var(--paper);width:min(620px,95vw);max-height:88dvh;border:1px solid var(--rule);border-radius:18px;padding:0 20px 20px;overscroll-behavior:contain}#guideChooser::backdrop{background:#102e3dbd}#guideSearch{width:100%;margin:6px 0 12px;font-size:16px}#guideOptions{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:41dvh;overflow:auto}#guideOptions button{text-align:left;font-size:16px;white-space:normal;overflow-wrap:anywhere}#guideExplore{margin-top:14px}
+@media(max-width:680px){#guideOptions{grid-template-columns:1fr}.homeIntro p{font-size:16px;margin:14px 0}.homeIntro .row button{flex:1 1 100%}.homeIntro .knownGuide{font-size:15px}.homeNote{font-size:15px}.homeIntro h1{font-size:34px}}
+.homeIntro h1{text-wrap:balance}.homeIntro .knownGuide{overflow-wrap:anywhere}
 
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
@@ -306,7 +318,7 @@ const deep=[
 ]]
 
 
-let detailed=false,lesson=0
+let detailed=true,lesson=0
 const study=(id,name)=>link('https://pmc.ncbi.nlm.nih.gov/articles/PMC'+id+'/',name)
 const evidence=[
 [study(7491636,'Networks & cognition'),study(4417499,'ADHD reward processing')],
@@ -323,7 +335,7 @@ let [title,why,example,q,note]=deep[k][i]
 let story=`<h3>${title}</h3><p>${why}</p><b>${['In everyday life','What this can look like','What to notice over time','Try it in context'][k]}</b><p>${example}</p><div class=hint><label>Discussion question</label>${q}</div>`
 if(page===4)return detailed?story:''
 let refs=k===0?[brainRef,...(i===5?[study(5596119,'Motor learning')]:i===11?[study(11411589,'Effort and the cingulate')]:[])]:k===1?evidence[i]:k===2?[link('https://dailymed.nlm.nih.gov/dailymed/search.cfm?query='+D[i][0],'DailyMed prescribing information')]:[practiceRefs[i]]
-return `<details class=more><summary>In depth · ${title}</summary>${story.slice(story.indexOf('</h3>')+5)}${k?'<details class=clin><summary>Clinician prompts</summary><p>'+note+'</p></details>':'<h3>Follow the connections</h3>'+chips(0,note)}<small>Further reading · ${refs.join(' · ')}</small></details>`
+return `<details class=more><summary>More about ${title}</summary>${story.slice(story.indexOf('</h3>')+5)}${k?'<details class=clin><summary>Clinician prompts</summary><p>'+note+'</p></details>':'<h3>Follow the connections</h3>'+chips(0,note)}<small>Further reading · ${refs.join(' · ')}</small></details>`
 }
 function showLesson(n){
 lesson=n
@@ -507,7 +519,7 @@ function startPractice(i){halt();practiceStep=0;guide(i)}
 function stepPractice(i){halt();practiceStep=(practiceStep+1)%prompts[i].length;showCue(i,practiceStep)}
 function showCue(i,j){$('instruction').textContent=prompts[i][j];$('orb').textContent=j+1;$('orb').className=i===1&&j===1?'expand':''}
 function guide(i){let j=i===1?(practiceStep===0?0:practiceStep>10?3:practiceStep%2?1:2):practiceStep;showCue(i,j);if(j===prompts[i].length-1)return;practiceStep++;clockTimer=setTimeout(()=>guide(i),i===1?(j===2?4000:3000):12000)}
-let presenting=false,slide=0,level=0
+let presenting=false,slide=0,level=1
 const tour=[[0,'Find the landmark'],[6,'Explore an experience'],[1,'Understand the condition'],[7,'Chemical signaling'],[2,'Review a medicine'],[3,'Choose a skill'],[4,'Review the packet']]
 let readingState
 function present(){
@@ -520,7 +532,7 @@ if(page===1){let n=experiences.findIndex(e=>e[4]===ci);if(n>=0){experience=n;pha
 sel[1]=ci;sel[0]=C[ci][4][0];sel[2]=C[ci][5][0]??sel[2];sel[3]=C[ci][6][0]
 chemical=[0,1,2,2,0,0][sel[2]]??0;drug=sel[2]>=5?-1:sel[2]
 }
-presenting=true;level=0;document.documentElement.requestFullscreen?.().catch(()=>{});go(page)
+presenting=true;level=1;document.documentElement.requestFullscreen?.().catch(()=>{});go(page)
 }
 function tourStep(dir){
 let j=slide
@@ -532,11 +544,11 @@ if(k===3)sel[3]=C[sel[1]][6][0]
 if(k===7){let d=C[sel[1]][5][0];chemical=[0,1,2,2,0,0][d]??0;drug=d<5?d:-1}
 go(k)
 }
-function setLevel(i){level=i;who=i===2?2:0;if(page===4&&i!==2)detailed=i===1;go(page)}
+
 function decorate(k){
 document.body.classList.toggle('present',presenting)
 let idx=tour.findIndex(x=>x[0]===k);slide=idx<0?0:idx
-$('bar').innerHTML=presenting?`<button onclick="tourStep(-1)">←</button><b>${slide+1}/7 · ${tour[slide][1]}</b><button onclick="tourStep(1)">Next →</button><button onclick="present()">Exit presentation</button>`:`<div class=row>${choose(['Everyday','In depth','Clinical'],level,'setLevel')}</div><button onclick="present()">▸ Present to patient</button>`
+$('bar').innerHTML=presenting?`<button onclick="tourStep(-1)">←</button><b>${slide+1}/7 · ${tour[slide][1]}</b><button onclick="tourStep(1)">Next →</button><button onclick="present()">Exit presentation</button>`:`<button onclick="present()">▸ Present to patient</button>`
 document.querySelector('nav').innerHTML=[0,6,7,1,8,2,3].map(j=>'<button class="'+(k===j?'on':'')+'" onclick="go('+j+')">'+names[j]+'</button>').join('')
 if(k===2||k===3){let i=sel[k],target=document.querySelector('.library>.card:last-child h2')
 target.insertAdjacentHTML('afterend',k===2?'<div id=timebox>'+timeline(i)+'</div>':'<details class=more><summary>Open this activity</summary><div id=studio>'+studio(i)+'</div></details>')
@@ -816,7 +828,7 @@ function pkMed(i){toggleHere(2,i)}
 function pkSkill(i){toggleHere(3,i)}
 function packet2(){
 let ds=picks[2],cs=picks[1],ts=picks[3],count=picks.flat().length+extras.length
-$('app').insertAdjacentHTML('beforeend',`<div class="no card"><div class=tools><label>Packet builder · ${count} items</label><div class=row><button class="${!detailed?'on':''}" onclick="detailed=false;go(4)">Overview</button><button class="${detailed?'on':''}" onclick="detailed=true;go(4)">Detailed guide</button><button onclick="picks.forEach(a=>a.length=0);extras=[];shared={};issues=[];plan=['','',''];go(4)">Clear packet</button></div></div>
+$('app').insertAdjacentHTML('beforeend',`<div class="no card"><div class=tools><label>Packet builder · ${count} items</label><div class=row><button onclick="picks.forEach(a=>a.length=0);extras=[];shared={};issues=[];plan=['','',''];go(4)">Clear packet</button></div></div>
 <p>Choose discussion topics. Worksheet notes and screening results stay out of this packet. Check the preview before sharing.</p>
 <div class=cols>${[1,2,3].map((k,j)=>'<details><summary>'+mapNames[k]+' ('+picks[k].length+')</summary>'+pickList(k,idsFor(k),['pkDx','pkMed','pkSkill'][j],picks[k])+'</details>').join('')}</div>
 <div class="row strip">${['Visit summary','Annotated brain','My goals & questions','Weekly tracker','Warning signs'].map((s,j)=>'<button class="'+(extras.includes(j)?'on':'')+'" onclick="extraFlip('+j+')">'+s+'</button>').join('')}${gotoButton(17)}</div>
@@ -969,18 +981,10 @@ viewLayer(k);cleanPage(k);window.scrollTo(0,0)
 }
 function decorateShell(k){
 document.body.classList.toggle('present',presenting);slide=Math.max(0,tour.findIndex(x=>x[0]===k))
-$('bar').innerHTML=presenting?'<button onclick="tourStep(-1)">←</button><b>'+mapNames[k]+'</b><button onclick="tourStep(1)">Next →</button><button onclick="present()">Exit presentation</button>':'<div class=row>'+choose(['Everyday','In depth','Clinical'],level,'setLevel')+'</div><button onclick="present()">▸ Present to patient</button>'
+$('bar').innerHTML=presenting?'<button onclick="tourStep(-1)">←</button><b>'+mapNames[k]+'</b><button onclick="tourStep(1)">Next →</button><button onclick="present()">Exit presentation</button>':'<button onclick="present()">▸ Present to patient</button>'
 }
 
-const audience=['Everyday','In depth','Clinical']
-const fronts=[
-['For patients','Make sense of what you’re feeling','Describe what has changed, try a skill or prepare questions for a visit.',8,[[8,'Explore an experience','Choose symptoms and describe when they started.',11,13],[3,'Try a coping skill','Practice breathing, grounding or a thought exercise.',17,14],[4,'Prepare for a visit','Collect plain-language explanations and questions.',1,2]]],
-['For students','Follow a signal through the brain','Move from anatomy to communication between cells, then examine what a real recording can tell you.',0,[[0,'Map a connection','Explore landmarks, MRI slices and illustrative pathways.',14,1],[7,'Study a synapse','Follow a chemical message from release to clearance.',2,3],[6,'Interpret a recording','Compare recorded EEG and fMRI with a teaching simulation.',5,10]]],
-['For clinicians','Prepare for a clinical conversation','Compare presentations, review medication concerns and build a patient-facing discussion guide.',10,[[10,'Compare presentations','Examine overlap, course and questions for assessment.',8,11],[12,'Review medicines','Check selected interactions, adverse effects and monitoring topics.',2,5],[4,'Plan the conversation','Review the packet separately from clinical prompts.',13,17]]]]
-function frontPage(){
-let [aud,title,desc,first,paths]=fronts[level]
-return `<div class="hero viewhero"><div><label>${aud} · ${audience[level]}</label><h1>${title}</h1><p>${desc}</p><div class=row><button class=primary onclick="go(${first})">${mapNames[first]} →</button>${gotoButton(level===0?0:level===1?6:12)}</div></div><img src="${thumbs[[0,8,11][level]]}" alt="Illustrative landmark"></div><div class="cols paths">${paths.map(([k,n,s,a,b],j)=>`<div class=card><label>0${j+1} / ${mapNames[k]}</label><h3>${n}</h3><p>${s}</p><button class=primary onclick="go(${k})">Open ${mapNames[k].toLowerCase()} →</button><hr><div class=row>${gotoButton(a)}${gotoButton(b)}</div></div>`).join('')}</div><div class="card below"><label>Choose a different starting point</label><div class=row>${fronts.map(([s],i)=>'<button class="'+(i===level?'on':'')+'" onclick="setLevel('+i+')">'+s+' · '+audience[i]+'</button>').join('')}</div><p>Changing views keeps your selections. Clear the session between people. Screening results and private worksheet responses stay out of the packet.</p></div>`
-}
+const audience=['Guide','Guide','Clinical']
 const viewsBox=(title,content)=>'<div class="focusBox no"><label>'+audience[level]+' · '+title+'</label>'+content+'</div>'
 function connections(ids){return ids.map(i=>'<div class=connection><button class=chip onclick="go(0,'+i+')">'+R[i][0]+' ↗</button><p>'+R[i][6]+'</p></div>').join('')}
 function diffFor(i){
@@ -1001,25 +1005,23 @@ if(level===1)return heading+'<p>'+v[2]+'</p><h3>'+(orig?d[0]:'How the experience
 return heading+viewsBox('Assessment prompts','<p><b>'+framework(i)+'</b></p><p>'+v[2]+'</p><p>'+(orig?d[4]:'Establish the course, change from baseline and functional impact. '+v[7])+'</p><b>'+d[3]+'</b>'+diffFor(i))+'<h3>Context and safety</h3><p>Review physical contributors, substances, recent treatment changes and immediate risks. Document what is still uncertain.</p><div class=row>'+gotoButton(11)+gotoButton(15)+'</div><h3>Care discussion</h3><p>'+(orig?v[7]:example)+'</p>'
 }
 if(level===0)return heading+'<p><b>What it may help with</b> · '+uses[i]+'</p>'+rxNote(i)+viewsBox('Ask at your visit','<b>'+d[3]+'</b>')
-if(level===2)return heading+clinicalReview(i)+'<h3>Effect and tolerability</h3><p>'+v[2]+' '+v[3]+'</p>'+(orig?'<p>'+d[4]+'</p>':'')
+if(level===2)heading+=clinicalReview(i)+(orig?'<p>'+d[4]+'</p>':'')
 let chem=transmit.map((t,j)=>t[4].includes(i)?j:-1).filter(j=>j>=0)
-return heading+'<p>'+uses[i]+'</p>'+viewsBox('Mechanism and response','<p>'+(orig?d[1]:v[2])+'</p>'+(orig?'<p>'+d[2]+'</p>':'')+chem.map(j=>'<button class=chip onclick="chemical='+j+';scale=2;model('+i+')">Animate '+transmit[j][0]+' ↗</button>').join(' '))+'<h3>Other medicines in this class</h3>'+chips(2,idsFor(2).filter(j=>D[j][1]===v[1]&&j!==i))+'<small>Library grouping only. Products are not interchangeable.</small><h3>Effects to monitor</h3><p>'+v[3]+' '+v[4]+' '+classCaution(i)+'</p>'
+return heading+'<p><b>What it may help with</b> · '+uses[i]+'</p>'+viewsBox('Mechanism and response','<p>'+(orig?v[2]+'</p><p>'+d[1]:v[2])+'</p>'+(orig?'<p>'+d[2]+'</p>':'')+chem.map(j=>'<button class=chip onclick="chemical='+j+';scale=2;model('+i+')">Animate '+transmit[j][0]+' ↗</button>').join(' '))+'<h3>Other medicines in this class</h3>'+chips(2,idsFor(2).filter(j=>D[j][1]===v[1]&&j!==i))+'<small>Library grouping only. Products are not interchangeable.</small><h3>Effects to monitor</h3><p>'+v[3]+' '+v[4]+' '+classCaution(i)+'</p>'+viewsBox('Ask at your visit','<b>'+d[3]+'</b>')
 }
 function viewLayer(k){
-let t=$('bar').querySelectorAll('.row')
-if(!presenting&&t.length>1){t[1].classList.add('switchView');[...t[1].children].forEach((b,i)=>{b.title=['Plain language and practical next steps','Mechanisms, connections and evidence','Assessment, monitoring and safety'][i]})}
-if([5,15,16].includes(k)&&!presenting){t[1].hidden=true;return}if(k===9||presenting)return
+if([5,9,15,16].includes(k)||presenting)return
 let attach=(where,what,pos='afterend')=>{let node=document.querySelector(where);if(node)node.insertAdjacentHTML(pos,what)}
 let app='#app .no>h1',f=viewsBox
 if(k===0){
 let i=sel[0],v=R[i],d=deep[0][i],more=document.querySelector('aside .more')
 if(!level){more.open=false;attach('aside h2',f('Try picturing this','<p>'+d[2]+'</p><b>'+d[3]+'</b>'));return}
-if(level===2){more.open=false;attach('aside h2',f('Functional interview','<p>'+d[3]+'</p><p>Ask for a recent example involving '+v[4].toLowerCase()+'. What changed from baseline? Compare settings, demands and compensatory strategies.</p><small>Function is distributed. Do not infer a lesion or diagnosis from this marker.</small>'+gotoButton(11,'Review other causes')))}
+if(level===2){more.open=true;attach('aside h2',f('Functional interview','<p>'+d[3]+'</p><p>Ask for a recent example involving '+v[4].toLowerCase()+'. What changed from baseline? Compare settings, demands and compensatory strategies.</p><small>Function is distributed. Do not infer a lesion or diagnosis from this marker.</small>'+gotoButton(11,'Review other causes')))}
 else{more.open=true;attach('aside h2',f('Trace a pathway',chips(0,d[4])+'<button onclick="flowLayer(1)">View neural signals →</button>'))}
 }
 if(k===3){let el=$('studio').parentElement,details=document.querySelector('.more:not(:has(#studio))')
-if(!level){el.open=true;details.open=false}
-if(level===2){details.open=false;attach('#studio',f('Facilitation','<p>'+deep[3][sel[3]][4]+'</p><b>'+deep[3][sel[3]][3]+'</b>'),'beforebegin');el.open=true}}
+if(level===1){el.open=true;details.open=true}
+if(level===2){details.open=true;attach('#studio',f('Facilitation','<p>'+deep[3][sel[3]][4]+'</p><b>'+deep[3][sel[3]][3]+'</b>'),'beforebegin');el.open=true}}
 if(k===8&&level){let ids=sxPick.length?sxPick:[sx],cs=[...new Set(ids.flatMap(i=>symptoms[i][1]))]
 attach(document.querySelector('#result>.warn')?'#result>.warn':'#result>.row',level===1?f('Functions and context','<p>'+disclose+'</p>'+connections([...new Set(ids.flatMap(i=>symptoms[i][2]))].slice(0,3))):f('Interview priorities','<p>Clarify the first change, baseline, duration, functional impairment and safety. Separate medication timing from symptom onset.</p>'+ids.slice(0,4).map(i=>'<p><b>'+symptoms[i][0]+'</b> · '+symptoms[i][4]+'</p>').join('')+'<div class=row>'+gotoButton(11)+gotoButton(12)+(cs.length>=2?'<button onclick="cmp=['+cs.slice(0,3)+'];go(10)">Compare selected overlaps</button>':'')+'</div>'))}
 if(k===10&&level)document.querySelectorAll('#app .cols>.card').forEach((card,j)=>{let i=cmp[j];if(i==null||i>=43)return;card.querySelector('select').insertAdjacentHTML('afterend',level===1?f('Network examples',chips(0,C[i][4])+'<p>'+C[i][3]+'</p>'):f('Clarify course','<p>'+framework(i)+'</p><p>'+deep[1][i][4]+'</p>'+conditionSource(i)))})
@@ -1239,18 +1241,59 @@ $('nextQ').onclick=()=>chapter<5?changeQuestion(chapter+1):$('planPanel').scroll
 }
 function changeQuestion(n){chapter=n;drawStory();if(document.querySelector('.qGrid').getBoundingClientRect().top<0)document.querySelector('.qGrid').scrollIntoView();document.querySelector('.qGrid .on').focus({preventScroll:true})}
 function setAge(n){age=n;drawStory()}
-function setVoice(n){who=n;chapter=0;drawStory()}
+function setVoice(n){who=n;level=n===2?2:1;chapter=0;drawStory()}
 function guidePage(){
 $('app').insertAdjacentHTML('beforeend',`<div class="storyLayout"><div class="card picker"><label for=topicSel>Choose a condition · 43</label><select id=topicSel onchange="go(1,this.selectedIndex)">${opts(C.map(v=>v[0]),sel[1])}</select><div class=desktopTopics>${pickList(1,idsFor(1),'chooseTopic',[sel[1]],'Find a condition')}</div></div><aside class=card id=conversation></aside></div>`)
 drawStory()
 let list=document.querySelector('.desktopTopics .optionbox'),hit=list.querySelector('.on')
 list.scrollTop=Math.max(0,hit.offsetTop-list.offsetTop-60)
 }
-function entryPath(n){who=n;chapter=0;level=n===2?2:0;go(1)}
+function entryPath(n){who=n;chapter=0;level=n===2?2:1;go(1)}
+function chooseGuide(role){
+ const dialog=document.createElement('dialog')
+ dialog.id='guideChooser'
+ dialog.setAttribute('aria-labelledby','guideHeading')
+ dialog.innerHTML=`<div class=storyTop><h2 id=guideHeading>${['Which condition would you like to understand?','What would you like to learn about together?','Choose a guide for your conversation'][role]}</h2><button onclick="this.closest('dialog').close()">Close</button></div>
+ <p>Choose from 43 condition guides. You can change the age group and perspective inside the guide.</p>
+ <label for=guideSearch>Find a condition</label><input type=search id=guideSearch placeholder="Try ADHD, anxiety or sleep" autocomplete=off autofocus>
+ <div id=guideOptions></div>
+ <p id=guideEmpty hidden>No matching guide. Try another name or explore what you’ve noticed.</p>
+ <button class=chip id=guideExplore>Explore symptoms instead →</button>`
+ document.body.append(dialog)
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true})
+ const list=dialog.querySelector('#guideOptions')
+ const aliases={0:'attention deficit hyperactivity disorder',1:'obsessive compulsive disorder',3:'GAD',5:'post traumatic stress disorder',8:'ASD',9:'dyslexia dyscalculia',19:'complex post traumatic stress',20:'BDD',23:'BPD',26:'DID',32:'avoidant restrictive food intake disorder',40:'MCI'}
+ const tidy=s=>s.toLowerCase().replace(/[-’']/g,' ').trim()
+ function filter(){
+ const q=tidy($('guideSearch').value)
+ list.replaceChildren()
+ C.map(([name],i)=>({name,i})).sort((a,b)=>a.name.localeCompare(b.name)).forEach(({name,i})=>{
+ if(!tidy(name+' '+(aliases[i]||'')).includes(q))return
+ const btn=document.createElement('button')
+ btn.textContent=name
+ btn.onclick=()=>{dialog.close();who=role;level=role===2?2:1;chapter=0;go(1,i);document.querySelector('.storyHead h2').setAttribute('tabindex','-1');document.querySelector('.storyHead h2').focus({preventScroll:true})}
+ list.append(btn)
+ })
+ $('guideEmpty').hidden=!!list.childElementCount
+ }
+ $('guideExplore').onclick=()=>{dialog.close();go(8)}
+ $('guideSearch').oninput=filter
+ filter();dialog.showModal()
+}
 function introHome(){
-let slide=level===2?2:0
-return `<section class=welcome><div><label>BrainWorks · Conversation guide</label><h1>${['Making sense of a diagnosis','Connect the science to daily life','Start with the person’s concern'][level]}</h1><p>${['Why is this so hard? Will I always feel this way? Find words for what’s happening and choose one step to try.','Explore the brain, examine a recording or see how a symptom can affect an ordinary day.','Explore a shared explanation, check understanding and agree on what to do next.'][level]}</p><div class=row><button class=primary onclick="${level===1?'go(0)':'entryPath('+slide+')'}">${level===1?'Open the atlas':'Choose a condition'} →</button><button onclick="go(8)">Start with symptoms</button><button onclick="openStories()">Find a familiar story</button></div></div><img src="${thumbs[0]}" alt="Brain atlas with one frontal landmark highlighted"></section>
-<div class="cols launchers">${[['For me','Find out why something feels hard, what could help and what you might expect.','Choose my questions'],['For a caregiver','Find words that validate the experience, offer help and protect your own energy.','Help me support someone'],['For a provider','Explore barriers and priorities. Check what came across before printing a shared plan.','Prepare a conversation']].map(([n,p,b],j)=>'<section class=card><label>0'+(j+1)+'</label><h2>'+n+'</h2><p>'+p+'</p><button class=chip onclick="entryPath('+j+')">'+b+' →</button></section>').join('')}</div><section class="card below"><label>${['Everyday tools','Learn from the evidence','Visit preparation'][level]}</label><div class=row>${[[3,13,4,0],[0,6,7,14],[10,11,12,4]][level].map(k=>gotoButton(k)).join('')}</div><p>Use sample information only. Clear this tab between people. Clinical and age-specific content has not had independent review.</p></section>`
+return `<section class="welcome homeIntro"><div><label>BrainWorks · Mental health</label>
+<h1>What’s been feeling hard?</h1>
+<p>Maybe you’re exhausted, your thoughts won’t slow down, or starting a simple task feels impossible. You don’t need a diagnosis to start exploring why.</p>
+<div class=row><button class=primary onclick="go(8)">Explore symptoms →</button><button onclick="openStories()">Find a familiar story</button></div>
+<button class=knownGuide onclick="chooseGuide(0)">Already have a diagnosis? Find your guide →</button></div>
+<img src="${thumbs[0]}" alt=""></section>
+<p class=homeNote>One experience can have several explanations. BrainWorks can help you spot patterns, find words for what you’re feeling and prepare questions. It can’t tell you which condition you have.</p>
+<div class="cols launchers">${[
+['For me','Try a practical exercise','Break a task into smaller steps or try a breathing exercise. Choose an activity that fits your day.','Find an activity'],
+['For someone I care about','Offer support','See what someone might be going through at different ages and find words to start a conversation.','Explore caregiver guides'],
+['For care providers','Talk it through together','Explain a condition in everyday language, check understanding and prepare a handout together.','Choose a discussion guide']
+].map(([aud,title,desc,btn],i)=>'<section class=card><label>'+aud+'</label><h2>'+title+'</h2><p>'+desc+'</p><button class=chip onclick="'+(i?'chooseGuide('+i+')':'go(3)')+'">'+btn+' →</button></section>').join('')}</div>
+<section class="card below"><label>More ways to learn and get support</label><div class=row>${[13,0,2,4].map(k=>gotoButton(k)).join('')}</div><p>Use sample information only. Clear this tab between people. Clinical and age-specific content has not had independent review.</p></section>`
 }
 
 
@@ -1285,7 +1328,7 @@ function cleanPage(k){
 document.body.dataset.section=k
 let title=document.querySelector('#app h1')
 if(title&&k!==9){title.textContent=titles[k];if(purpose[k]&&!presenting)title.insertAdjacentHTML('afterend','<p class="subtle no">'+purpose[k]+'</p>')}
-if([1,4,5,15,16,17].includes(k))document.querySelector('#bar .switchView')?.remove()
+
 if(k===1){
 if(presenting)$('bar').innerHTML='<strong>Shared reading</strong><button onclick="present()">Exit shared reading</button>'
 document.querySelector('.picker label').htmlFor=smallScreen()?'topicSel':'dxinput';document.querySelector('.desktopTopics input').id='dxinput'
@@ -1434,7 +1477,7 @@ function fromStory(i,j){
 $('storyBrowser').remove()
 pickedStory[i]=j
 if(i===1)ocdPick=j
-who=0;age=2;chapter=0;level=0;go(1,i);jumpStudy()
+who=0;age=2;chapter=0;level=1;go(1,i);jumpStudy()
 document.querySelector('.momentChoices [aria-pressed=true],.themes [aria-pressed=true]')?.focus({preventScroll:true})
 }
 
@@ -1481,4 +1524,33 @@ if(oc&&n===0)showOcd(ocdPick)
 }
 
 setup()
+function showMenuHint(){
+ if(!smallScreen())return
+ const menu=document.querySelector('header [aria-label="Toggle navigation"]')
+ const hint=document.createElement('div')
+ hint.id='menuHint'
+ hint.innerHTML='<button id="menuAction">Tap here to navigate</button><button aria-label="Dismiss navigation tip">×</button>'
+ const events=new AbortController(),opts={signal:events.signal}
+ function dismiss(){
+   events.abort()
+   hint.remove()
+   menu.removeAttribute('aria-describedby')
+   menu.classList.remove('menuGlow')
+ }
+ document.body.append(hint)
+ menu.setAttribute('aria-describedby','menuAction')
+ menu.classList.add('menuGlow')
+ const box=menu.getBoundingClientRect()
+ hint.style.left=(box.right+9)+'px'
+ hint.style.top=(box.top+box.height/2)+'px'
+ hint.firstElementChild.addEventListener('click',()=>{dismiss();menu.click()})
+ document.addEventListener('click',dismiss,opts)
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()},opts)
+ window.addEventListener('scroll',dismiss,opts)
+ const width=innerWidth;window.addEventListener('resize',()=>{if(innerWidth!==width)dismiss()},opts)
+ setTimeout(dismiss,8000)
+}
+showMenuHint()
+
+
 </script></html>
