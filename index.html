@@ -172,6 +172,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 #remGoogle{color:inherit;text-decoration:underline;overflow-wrap:anywhere}#remTime{box-sizing:border-box;max-width:100%}#remFile{white-space:normal;max-width:100%}
 
 #homeInstall[hidden]{display:none!important}.vault summary{cursor:pointer;padding:8px 0;font-weight:650}.quickStart button{max-width:100%;white-space:normal}
+
+#bFile{max-width:100%;overflow:hidden}#bCancel{margin:8px}#bForm button{max-width:100%}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1630,7 +1632,7 @@ if($('storyBrowser'))$('storyStatus').textContent=j<0?'Saved in My experience.':
 function drawNotes(){
 $('journal').innerHTML=noteNames.map((t,i)=>'<section class=card><h3>'+t+'</h3>'+kept.filter(k=>optionsMemory[k].group===i).map(k=>'<div class=noteLine><span>'+safe(optionsMemory[k].text)+'</span>'+jumpBtn('toggleKeep('+k+')','Remove','chip')+'</div>').join('')+'<label for=note'+i+'>In my own words</label><textarea id=note'+i+' autocomplete=off spellcheck=false maxlength=700 rows=3 placeholder="'+notePrompts[i]+'" oninput="wordsOnly['+i+']=this.value">'+safe(wordsOnly[i])+'</textarea></section>').join('')
 }
-function journalTools(){return '<div class=row><button class=primary onclick="experienceHistory(true)">Save check-in</button><button onclick="experienceHistory(false)">Check-in history</button><button onclick="experienceHistory(false,true)">Symptom timeline</button></div>'}
+function journalTools(){return '<div class=row><button class=primary onclick="experienceHistory(true)">Save check-in</button><button onclick="experienceHistory(false)">Check-in history</button><button onclick="experienceHistory(false,true)">Symptom timeline</button><button onclick="experienceHistory(false,false,false,true)">Backup &amp; restore</button></div>'}
 function journalPage(){
 return '<div class=pathCard><p>Collect examples, questions and ideas here. Drafts disappear on reload or when you clear the session. Choose Save check-in each time you want to keep a dated copy in this browser. Avoid names or identifying details. Your notes aren’t added to the patient packet or shared links.</p>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+routeBtn(16,'Saved topics')+routeBtn(4,'Patient packet')+'</div>'+impactEditor()+dayEditor()+'<div id=journal></div>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+jumpBtn('resetAll()','Clear session')+'</div></div>'
 }
@@ -1738,7 +1740,7 @@ if(k===1&&who===2||k===2&&who===2)bar.querySelector('button[onclick="present()"]
 if(k===8&&sxPick.length&&smallScreen())$('result').scrollIntoView()
 }
 
-function experienceHistory(save,timeline=false,quick=false){
+function experienceHistory(save,timeline=false,quick=false,transfer=false){
 if(save&&(!validImpact()||!validDay()))return
 const slot='brainworks.experience.v1', draft={at:Date.now(),day:structuredClone(dayDraft),impact:impactDraft.map(x=>({...x,name:x.name.trim()})),notes:wordsOnly.slice(),examples:kept.map(k=>optionsMemory[k])}
 const filled=x=>Object.values(x.day).some(dayHas)||x.impact.length||x.examples.length||x.notes.some(s=>s.trim())
@@ -1767,11 +1769,17 @@ screen('<p>Saved history deleted. Clear the session separately to remove the ope
 }
 try{raw=localStorage.getItem(slot)}catch{screen('<p>Browser storage is blocked. You can still write temporary notes and review them for printing.</p>');return}
 if(save&&!filled(draft)){screen('<p>Record daily context, track a symptom, write a note or choose an example before saving a check-in.</p>');return}
-if(!raw&&!save&&!quick){screen('<p>No saved check-ins in this browser yet. Add a note, then choose Save check-in. Come back here to compare dates.</p>');return}
-screen('<h3>'+(quick?'Quick daily check-in':save?'Save a dated copy':'View saved check-ins')+'</h3><p>Use a private device. Saved copies are encrypted in this browser only. Anyone with your passphrase and browser access can read them. Clearing site data or ending private browsing may erase them.</p>'+
+if(!raw&&!save&&!quick&&!transfer){screen('<p>No saved check-ins in this browser yet. Add a note, then choose Save check-in. Come back here to compare dates.</p><button id=emptyRestore>Restore a backup</button>');$('emptyRestore').onclick=()=>{d.close();d.remove();experienceHistory(false,false,false,true)};return}
+screen('<h3>'+(transfer?'Unlock this device for backup &amp; restore':quick?'Quick daily check-in':save?'Save a dated copy':'View saved check-ins')+'</h3><p>Use a private device. Saved copies are encrypted in this browser only. Anyone with your passphrase and browser access can read them. Clearing site data or ending private browsing may erase them.</p>'+
 (!raw?'<p>Choose a unique passphrase of at least 12 characters. There is no recovery if you forget it.</p>':'')+
-'<form id=vForm autocomplete=off><label>Passphrase<input type=password id=vPass autocomplete=off minlength=12 required></label>'+(!raw?'<label>Repeat passphrase<input type=password id=vAgain autocomplete=off required></label>':'')+'<button class=primary>'+(quick?(raw?'Unlock daily check-in':'Start daily check-in'):save?'Save on this device':'Unlock history')+'</button></form>'+(raw&&!quick?'<button id=vErase>Delete all saved check-ins</button>':''))
-if(raw&&!quick)$('vErase').onclick=erase
+'<form id=vForm autocomplete=off><label>Passphrase<input type=password id=vPass autocomplete=off minlength=12 required></label>'+(!raw?'<label>Repeat passphrase<input type=password id=vAgain autocomplete=off required></label>':'')+'<button class=primary>'+(quick?(raw?'Unlock daily check-in':'Start daily check-in'):save?'Save on this device':'Unlock history')+'</button></form>'+(raw&&!quick&&!transfer?'<button id=vErase>Delete all saved check-ins</button>':''))
+if(raw&&!quick&&!transfer)$('vErase').onclick=erase
+if(!raw&&quick){
+const shortcut=document.createElement('button')
+shortcut.textContent='Restore a backup'
+shortcut.onclick=()=>{d.close();d.remove();experienceHistory(false,false,false,true)}
+d.append(shortcut)
+}
 if(!window.crypto?.subtle){$('vForm').remove();$('vStatus').textContent='Encryption unavailable. Use a secure browser connection.';return}
 const enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),bytes=a=>new Uint8Array(a)
 let salt
@@ -1795,17 +1803,25 @@ raw=value;rows=next
 if(navigator.locks)await navigator.locks.request(slot,write)
 else write()
 }
+function transferScreen(){
+backupPanel(raw,rows,screen,run,async(next,incoming)=>{
+if(!raw){key=incoming.key;salt=incoming.salt}
+await commit(next)
+key=null;rows=[]
+screen('<h3>Restore complete</h3><p>'+next.length+' saved check-ins on this device. Unlock Check-in history to verify them before removing your original copy.</p><button id=bVerify>Open check-in history</button>')
+$('bVerify').onclick=()=>{d.remove();experienceHistory(false)}
+})
+}
+if(transfer&&!raw){transferScreen();return}
 $('vForm').onsubmit=e=>{
 e.preventDefault()
 if(!raw&&$('vPass').value!==$('vAgain').value){$('vStatus').textContent='Passphrases do not match.';return}
 run(async()=>{
 try{
-const box=raw?JSON.parse(raw):null
-salt=box?bytes(box.salt):random(16)
-const base=await crypto.subtle.importKey('raw',enc.encode($('vPass').value),'PBKDF2',false,['deriveKey'])
-key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
-if(box)rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},key,bytes(box.data))))
+const opened=await openSavedBox(raw?JSON.parse(raw):null,$('vPass').value)
+key=opened.key;salt=opened.salt;rows=opened.rows
 }catch{throw Error('unlock')}
+if(transfer){transferScreen();return}
 if(quick){
 dailyCheckin(rows,screen,run,async entry=>{
 await commit([entry,...rows])
@@ -2128,7 +2144,7 @@ d.innerHTML=`<div class=row><h2 id=homeTitle>Add to Home Screen</h2><button id=h
 <p role=status id=homeStatus></p>
 <details ${ios?'open':''}><summary>iPhone or iPad · Safari</summary><p>In Safari, tap Share (sometimes under More), then Add to Home Screen. Turn on Open as Web App if shown and tap Add.</p></details>
 <details ${ios?'':'open'}><summary>Android · Chrome</summary><p>Tap the three-dot menu, then Add to Home screen. Choose Install or Create shortcut and confirm.</p></details>
-<p>Use a private device. Some phones keep app storage separate. If your entries don’t appear, reopen the browser where you saved them. Check-ins don’t sync between browsers.</p>
+<p>Use a private device. Some phones keep app storage separate. If your entries don’t appear, reopen the browser where you saved them. To move them, use My notes → Backup &amp; restore in the original browser and then in this app.</p>
 <small>Leave this panel open while adding the shortcut. If you’re in another app’s browser, open this page in Safari or Chrome first.</small>`
 document.body.append(d)
 if(location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+'?check-in')
@@ -2148,6 +2164,69 @@ status.textContent=result.outcome==='accepted'?'Installation requested. Check yo
 }catch{status.textContent='Use the browser menu below to finish adding BrainWorks.'}
 }
 d.showModal()
+}
+
+async function openSavedBox(box,password){
+const valid=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(b=>Number.isInteger(b)&&b>=0&&b<=255)
+if(box&&(!valid(box.salt,16)||!valid(box.iv,12)||box.data.length<17||!valid(box.data,box.data.length)))throw Error('invalid')
+const salt=box?new Uint8Array(box.salt):crypto.getRandomValues(new Uint8Array(16))
+const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(password),'PBKDF2',false,['deriveKey'])
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+const rows=box?JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(box.iv)},key,new Uint8Array(box.data)))):[]
+return {key,salt,rows}
+}
+function validBackupRow(r){
+const text=x=>typeof x==='string',list=(a,f)=>Array.isArray(a)&&a.every(f)
+const record=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>keys.includes(k))
+return record(r,['at','day','impact','quickNames','notes','examples'])&&Number.isSafeInteger(r.at)&&Number.isFinite(new Date(r.at).getTime())&&
+list(r.notes,text)&&r.notes.length===noteNames.length&&list(r.examples,x=>record(x,['group','text'])&&Number.isInteger(x.group)&&x.group>=0&&x.group<noteNames.length&&text(x.text))&&
+(r.quickNames===undefined||list(r.quickNames,text))&&
+(r.impact===undefined||list(r.impact,x=>record(x,['name','score','help'])&&text(x.name)&&['','0','1','2','3','4'].includes(x.score)&&text(x.help)))&&
+(r.day===undefined||record(r.day,dayFields.map(x=>x[0]))&&Object.entries(r.day).every(([id,item])=>record(item,['choice','detail','amount','list'])&&Object.values(item).every(text)&&(!item.choice||dayFields.find(x=>x[0]===id)[3].includes(item.choice))))
+}
+function backupPanel(raw,rows,screen,run,finish){
+screen(`<h3>Backup & restore</h3>
+<p>Move your saved check-ins between devices or into the home screen app. Files stay encrypted with the passphrase used when you saved them. There’s no passphrase recovery.</p>
+${raw?'<p>Download all '+rows.length+' saved check-ins, including notes and medications. Unsaved drafts stay here.</p><button class=primary id=bExport>Download encrypted backup</button>':'<p>No saved history here yet. On your original device, open My notes → Backup & restore and download your encrypted file.</p>'}
+<p>Transfer the file privately. Keep your passphrase separate. Verify your entries on the new device before deleting the original. Clearing history won’t delete downloaded files.</p>
+<h3>Restore from a file</h3>
+<p>Only open your own BrainWorks backup. It’s read on this device. ${raw?'New entries will be added without replacing existing ones.':'Your backup passphrase will unlock the restored history.'}</p>
+<form autocomplete=off id=bForm><label>Backup file (.json)<input required type=file id=bFile accept=".json,application/json"></label>
+<label>Backup passphrase<input required type=password id=bPass autocomplete=off></label>
+<button id=bPreview>Preview restore</button></form>`)
+if(raw)$('bExport').onclick=()=>{
+const a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob(['{"brainworks":1,"box":',raw,'}'],{type:'application/json'}))
+a.download='BrainWorks-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json'
+$('bForm').after(a);a.click();a.remove()
+setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+$('vStatus').textContent='Check Downloads or Files for your encrypted backup. Save a fresh copy after new check-ins.'
+}
+$('bForm').onsubmit=e=>{
+e.preventDefault()
+const file=$('bFile').files[0]
+if(!file||file.size>16*1024*1024){$('vStatus').textContent='Choose a BrainWorks backup under 16 MB.';return}
+run(async()=>{
+let incoming
+try{
+const f=JSON.parse(await file.text())
+if(f.brainworks!==1||!f.box)throw Error()
+incoming=await openSavedBox(f.box,$('bPass').value)
+if(!Array.isArray(incoming.rows)||!incoming.rows.length||!incoming.rows.every(validBackupRow))throw Error()
+}catch{$('vStatus').textContent='Could not open this backup. Check the file and backup passphrase. No changes made.';return}
+const known=new Set(rows.map(r=>JSON.stringify(r)))
+const added=incoming.rows.filter(r=>{
+const s=JSON.stringify(r)
+if(known.has(s))return false
+known.add(s);return true
+})
+const next=rows.concat(added).sort((a,b)=>b.at-a.at)
+const dates=incoming.rows.map(r=>r.at).sort((a,b)=>a-b)
+screen('<h3>Review restore</h3><p>Backup dates · '+new Date(dates[0]).toLocaleDateString()+' – '+new Date(dates.at(-1)).toLocaleDateString()+'</p><p>Already on this device · '+rows.length+'<br>New check-ins · '+added.length+'<br>Exact duplicates skipped · '+(incoming.rows.length-added.length)+'<br>Total after restore · '+next.length+'</p>'+(added.length?'<p>Keep using your '+(raw?'current device':'backup')+' passphrase. Your existing entries and draft will stay intact.</p><button class=primary id=bConfirm>Restore check-ins</button>':'<p>Everything in this backup is already saved here.</p>')+'<button id=bCancel>Cancel</button>')
+$('bCancel').onclick=()=>$('vClose').click()
+if(added.length)$('bConfirm').onclick=()=>run(()=>finish(next,incoming))
+})
+}
 }
 
 const normText=q=>q.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
