@@ -164,6 +164,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 .vault{width:min(740px,94vw);overflow-wrap:anywhere}.vault label{display:block;margin:12px 0}.vault input,.vault select{display:block;width:100%;min-width:0;margin-top:6px;font-size:16px}.vault form{margin-bottom:18px}.vPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.vPair>div{padding:12px;border:1px solid var(--rule);border-radius:12px}.vPair p{white-space:pre-wrap}.vPair p:empty:before{content:"No entry"}.vault .row{margin:14px 0;flex-wrap:wrap}
 
 .impact fieldset{min-width:0;border:1px solid var(--rule);border-radius:14px;margin:12px 0;padding:14px}.impact label{display:block;margin-bottom:14px}.impact :is(input,textarea,select){display:block;width:100%;min-width:0;font-size:16px;margin-top:6px}.vault #tContext{width:auto;display:inline;margin-right:6px}.tPoint{break-inside:avoid;padding:12px 0;border-bottom:1px solid #91aaa8;overflow-wrap:anywhere}.tBar{display:grid;grid-template-columns:minmax(50px,1fr) 7em;align-items:center;gap:12px;margin:5px 0}.tBar div{border:1px solid #789d99;border-radius:6px;overflow:hidden}.tBar i{display:block;border-top:12px solid #21877e}.tPoint p{white-space:pre-wrap}#singleStory{overflow-wrap:anywhere}
+
+#dayFields summary{cursor:pointer;font-weight:650;padding:12px 0}#dayFields details{border-top:1px solid var(--rule)}#dayFields small{color:var(--accent)}.patternBox{padding:14px;border:1px solid var(--rule);border-radius:14px;margin:16px 0}.vault #dayChecks input{display:inline;width:auto;margin:0 6px 0 0}.dayLine{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.dayLine b{margin-right:6px}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1623,7 +1625,7 @@ $('journal').innerHTML=noteNames.map((t,i)=>'<section class=card><h3>'+t+'</h3>'
 }
 function journalTools(){return '<div class=row><button class=primary onclick="experienceHistory(true)">Save check-in</button><button onclick="experienceHistory(false)">Check-in history</button><button onclick="experienceHistory(false,true)">Symptom timeline</button></div>'}
 function journalPage(){
-return '<div class=pathCard><p>Collect examples, questions and ideas here. Drafts disappear on reload or when you clear the session. Choose Save check-in each time you want to keep a dated copy in this browser. Avoid names or identifying details. Your notes aren’t added to the patient packet or shared links.</p>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+routeBtn(16,'Saved topics')+routeBtn(4,'Patient packet')+'</div>'+impactEditor()+'<div id=journal></div>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+jumpBtn('resetAll()','Clear session')+'</div></div>'
+return '<div class=pathCard><p>Collect examples, questions and ideas here. Drafts disappear on reload or when you clear the session. Choose Save check-in each time you want to keep a dated copy in this browser. Avoid names or identifying details. Your notes aren’t added to the patient packet or shared links.</p>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+routeBtn(16,'Saved topics')+routeBtn(4,'Patient packet')+'</div>'+impactEditor()+dayEditor()+'<div id=journal></div>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+jumpBtn('resetAll()','Clear session')+'</div></div>'
 }
 function reviewNotes(){
 const d=document.createElement('dialog')
@@ -1711,7 +1713,7 @@ if(k===8&&j!=null)startSymptom(j);else if(k===18||k===19)beginPath(k===19);else 
 }
 const initialTopic=location.hash
 function finishPath(k){
-if(k===21){drawNotes();renderImpact()}
+if(k===21){drawNotes();renderImpact();renderDay()}
 if(k===15)document.querySelector('#app .warn button')?.remove()
 if(k===3)$('studio')?.insertAdjacentHTML('beforeend',keepButton(3,T[sel[3]][0]+' — '+T[sel[3]][2],'Save activity idea'))
 if(k===0||k===3||k===7||k===6){document.querySelector('#app .no>label')?.remove()}
@@ -1729,9 +1731,9 @@ if(k===8&&sxPick.length&&smallScreen())$('result').scrollIntoView()
 }
 
 function experienceHistory(save,timeline=false){
-if(save&&!validImpact())return
-const slot='brainworks.experience.v1', draft={at:Date.now(),impact:impactDraft.map(x=>({...x,name:x.name.trim()})),notes:wordsOnly.slice(),examples:kept.map(k=>optionsMemory[k])}
-const filled=x=>x.impact.length||x.examples.length||x.notes.some(s=>s.trim())
+if(save&&(!validImpact()||!validDay()))return
+const slot='brainworks.experience.v1', draft={at:Date.now(),day:structuredClone(dayDraft),impact:impactDraft.map(x=>({...x,name:x.name.trim()})),notes:wordsOnly.slice(),examples:kept.map(k=>optionsMemory[k])}
+const filled=x=>Object.values(x.day).some(dayHas)||x.impact.length||x.examples.length||x.notes.some(s=>s.trim())
 let raw,key,rows=[],busy=false
 const d=document.createElement('dialog')
 d.className='privateReview vault'
@@ -1756,7 +1758,7 @@ screen('<p>Saved history deleted. Clear the session separately to remove the ope
 }catch{screen('<p>History changed or storage is unavailable. Close and reopen to check.</p>')}
 }
 try{raw=localStorage.getItem(slot)}catch{screen('<p>Browser storage is blocked. You can still write temporary notes and review them for printing.</p>');return}
-if(save&&!filled(draft)){screen('<p>Track a symptom, write a note or choose an example before saving a check-in.</p>');return}
+if(save&&!filled(draft)){screen('<p>Record daily context, track a symptom, write a note or choose an example before saving a check-in.</p>');return}
 if(!raw&&!save){screen('<p>No saved check-ins in this browser yet. Add a note, then choose Save check-in. Come back here to compare dates.</p>');return}
 screen('<h3>'+(save?'Save a dated copy':'View saved check-ins')+'</h3><p>Use a private device. Saved copies are encrypted in this browser only. Anyone with your passphrase and browser access can read them. Clearing site data or ending private browsing may erase them.</p>'+
 (!raw?'<p>Choose a unique passphrase of at least 12 characters. There is no recovery if you forget it.</p>':'')+
@@ -1799,8 +1801,9 @@ if(box)rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({nam
 if(save){
 await commit([draft,...rows])
 key=null;rows=[]
+dayDraft={};renderDay()
 if(impactDraft.length){impactDraft=[];renderImpact()}
-screen('<p>Check-in saved and locked. '+(draft.impact.length?'Symptom fields cleared for your next entry. ':'')+'Later edits need another save. Your draft remains visible until you clear the session or reload.</p>')
+screen('<p>Check-in saved and locked. Symptom and daily context fields cleared for your next entry. Other draft notes remain visible until you clear the session or reload.</p>')
 }else if(timeline)chart();else show(0,rows.length>1?1:-1)
 })
 }
@@ -1813,7 +1816,7 @@ const parts=[r.notes[g],...r.examples.filter(x=>x.group===g).map(x=>x.text)].fil
 return '<div><small>'+safe(date(r))+'</small><p class=noteText>'+parts.map(safe).join('<br>')+'</p></div>'
 }
 screen('<button id=vChart>Symptom timeline</button><label>Selected check-in<select id=vOne>'+options(i)+'</select></label><label>Compare with<select id=vTwo><option value="-1">No comparison</option>'+options(j)+'</select></label><p>What felt easier or harder? What helped?</p>'+
-'<h3>Daily impact</h3><div class=vPair><div>'+impactSummary(rows[i])+'</div>'+(j>=0?'<div>'+impactSummary(rows[j])+'</div>':'')+'</div>'+noteNames.map((name,g)=>'<h3>'+name+'</h3><div class=vPair>'+entry(rows[i],g)+(j>=0?entry(rows[j],g):'')+'</div>').join('')+
+'<h3>Daily impact</h3><div class=vPair><div>'+impactSummary(rows[i])+daySummary(rows[i].day)+'</div>'+(j>=0?'<div>'+impactSummary(rows[j])+daySummary(rows[j].day)+'</div>':'')+'</div>'+noteNames.map((name,g)=>'<h3>'+name+'</h3><div class=vPair>'+entry(rows[i],g)+(j>=0?entry(rows[j],g):'')+'</div>').join('')+
 '<div class=row><button id=vLoad class=primary>Copy selected into draft</button><button id=vRemove>Delete selected</button></div>')
 $('vChart').onclick=chart
 $('vOne').onchange=$('vTwo').onchange=()=>{
@@ -1821,11 +1824,11 @@ let a=+$('vOne').value,b=+$('vTwo').value
 show(a,a===b?-1:b)
 }
 $('vLoad').onclick=()=>{
-if(!confirm('Copy the selected check-in into your temporary draft? This replaces any unsaved notes and examples. The copy stays visible after locking until you reload or clear the session.'))return
+if(!confirm('Copy the selected check-in into your temporary draft? This replaces any unsaved notes, ratings, daily context and examples. The copy stays visible after locking until you reload or clear the session.'))return
 wordsOnly.splice(0,wordsOnly.length,...rows[i].notes)
 kept.length=0
 for(const x of rows[i].examples){keepButton(x.group,x.text);kept.push(optionsMemory.findIndex(o=>o.group===x.group&&o.text===x.text))}
-impactDraft=(rows[i].impact||[]).map(x=>({...x}));renderImpact();drawNotes();d.close();$('journal').scrollIntoView()
+dayDraft=structuredClone(rows[i].day||{});renderDay();impactDraft=(rows[i].impact||[]).map(x=>({...x}));renderImpact();drawNotes();d.close();$('impactRows').scrollIntoView()
 }
 $('vRemove').onclick=()=>{
 if(rows.length===1)return erase()
@@ -1876,24 +1879,26 @@ const names=new Map()
 for(const row of rows)for(const x of row.impact||[])if(!names.has(impactKey(x.name)))names.set(impactKey(x.name),x.name)
 screen('<button id=tBack>Compare check-ins</button><h3>Symptom timeline</h3>'+(names.size?`<label>Symptom<select id=tName>${Array.from(names.values(),s=>'<option>'+safe(s)+'</option>').join('')}</select></label>
 <label>Time period<select id=tRange><option value="0">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></label>
-<p>Print includes the chart below for this symptom and period only. Review before sharing.</p><label><input type=checkbox id=tContext> Include what helped or made it harder</label><button class=primary id=tPrint>Print or save PDF for my doctor</button><div id=tPreview></div>`:'<p>Your saved notes are still here. Use “Track a symptom” in My Experience and save a check-in to start your timeline. Older notes are never scored automatically.</p>'))
+${patternControls()}<label><input type=checkbox id=tContext> Include what helped or made it harder</label><button class=primary id=tPrint>Print or save PDF for my doctor</button><div id=tPreview></div>`:'<p>Your saved notes are still here. Use “Track a symptom” in My Experience and save a check-in to start your timeline. Older notes are never scored automatically.</p>'))
 $('tBack').onclick=back
 if(!names.size)return
 function refresh(){
 const key=Array.from(names.keys())[$('tName').selectedIndex]
 const days=Number($('tRange').value),start=new Date()
 start.setHours(0,0,0,0);start.setDate(start.getDate()-days+1)
-const points=rows.slice().reverse().filter(r=>!days||r.at>=start).map(r=>({at:r.at,x:(r.impact||[]).find(x=>impactKey(x.name)===key)})).filter(p=>p.x).sort((a,b)=>a.at-b.at)
+const points=rows.slice().reverse().filter(r=>!days||r.at>=start).map(r=>({at:r.at,day:r.day,x:(r.impact||[]).find(x=>impactKey(x.name)===key)})).filter(p=>p.x).sort((a,b)=>a.at-b.at)
+compareDay(points)
+const selected=[...$('dayChecks').querySelectorAll(':checked')].map(el=>el.value)
 const rated=points.filter(p=>p.x.score!=='')
 const changes=rated.length>1?'First rating '+rated[0].x.score+'/4 · Latest '+rated.at(-1).x.score+'/4':rated.length?'One rating so far.':'No ratings in this period.'
-$('tPreview').innerHTML='<h3>'+safe(names.get(key))+' · Daily impact</h3><p>'+changes+'</p><p>Personal ratings from 0 (none) to 4 (extreme). Each bar is one check-in, oldest first. Missing dates have no recorded entry for this symptom. Observations alone can’t establish cause.</p>'+points.map(({at,x})=>{
+$('tPreview').innerHTML='<h3>'+safe(names.get(key))+' · Daily impact</h3><p>'+changes+'</p><p>Personal ratings from 0 (none) to 4 (extreme). Each bar is one check-in, oldest first. Missing dates have no recorded entry for this symptom. Observations alone can’t establish cause.</p>'+points.map(({at,x,day})=>{
 const rated=x.score!==''
-return '<div class=tPoint><small>'+safe(new Date(at).toLocaleString())+'</small><div class=tBar><div aria-hidden=true><i style="width:'+(Number(x.score)*25)+'%"></i></div><b>'+(rated?x.score+' · '+impactLevels[x.score]:'Unrated')+'</b></div>'+($('tContext').checked&&x.help?'<p class=noteText>'+safe(x.help)+'</p>':'')+'</div>'
+return '<div class=tPoint><small>'+safe(new Date(at).toLocaleString())+'</small><div class=tBar><div aria-hidden=true><i style="width:'+(Number(x.score)*25)+'%"></i></div><b>'+(rated?x.score+' · '+impactLevels[x.score]:'Unrated')+'</b></div>'+daySummary(day,selected)+($('tContext').checked&&x.help?'<p class=noteText>'+safe(x.help)+'</p>':'')+'</div>'
 }).join('')
 $('tPrint').disabled=!points.length
 }
-$('tRange').onchange=$('tName').onchange=()=>{$('tContext').checked=false;refresh()}
-$('tContext').onchange=refresh
+$('tRange').onchange=$('tName').onchange=()=>{$('tContext').checked=false;$('dayChecks').querySelectorAll('input').forEach(el=>el.checked=false);refresh()}
+$('dayCompare').onchange=$('dayChecks').onchange=$('tContext').onchange=refresh
 $('tPrint').onclick=()=>{
 const sheet=document.createElement('section')
 sheet.id='singleStory'
@@ -1902,6 +1907,69 @@ document.body.append(sheet)
 try{window.print()}finally{sheet.remove()}
 }
 refresh()
+}
+
+const dayFields=[
+ ['sleep','Sleep','How rested did you feel?',['Rested','Partly rested','Tired'],'Bedtime, waking up, naps'],
+ ['diet','Diet and meals','How did meals compare with usual?',['Usual meals','Different timing','Missed a meal','Different foods','Other change'],'Meals, caffeine or hydration'],
+ ['exercise','Exercise','How active were you?',['Rest day','Light activity','Moderate activity','Vigorous activity'],'Activity and time of day'],
+ ['meds','Medication','What changed since your last entry?',['No change','Started','Stopped','Dose changed','Timing changed','Missed dose','Multiple changes','Other change'],'Optional name, change date, dose or timing']
+]
+let dayDraft={}
+function dayEditor(){
+return '<section class="card impact"><h3>What else was happening?</h3><p>Optional · Record anything relevant to this check-in. Save it together with a symptom rating to compare patterns over time.</p><div id=dayFields></div></section>'
+}
+function renderDay(){
+$('dayFields').innerHTML=dayFields.map(([id,title,label,options,hint])=>{
+const amount=id==='sleep'||id==='exercise'
+return `<details><summary>${title}<small id="flag-${id}"></small></summary>
+<label>${label}<select id="choice-${id}"><option value="">Not recorded</option>${options.map(s=>'<option>'+s+'</option>').join('')}</select></label>
+${amount?'<label>'+(id==='sleep'?'Hours slept last night':'Minutes active today')+'<input autocomplete=off type=number min=0 step=any max='+(id==='sleep'?24:1440)+' id="amount-'+id+'"></label>':''}
+<label>${hint}<textarea id="detail-${id}" rows=2 maxlength=300 autocomplete=off spellcheck=false></textarea></label></details>`
+}).join('')
+for(const [id] of dayFields){
+const flag=()=>$('flag-'+id).textContent=dayHas(dayDraft[id])?' · Recorded':''
+for(const part of ['choice','amount','detail']){
+const el=$(part+'-'+id)
+if(!el)continue
+el.value=dayDraft[id]?.[part]??''
+el.oninput=()=>{(dayDraft[id]??={})[part]=el.value;flag()}
+}
+flag()
+}
+}
+function dayHas(item){return item&&Object.values(item).some(s=>s.trim())}
+function validDay(){
+for(const el of $('dayFields').querySelectorAll('input')){
+if(!el.validity.valid){el.closest('details').open=true;el.reportValidity();return false}
+}
+return true
+}
+function daySummary(day,only){
+return dayFields.map(([id,title])=>{
+const item=day?.[id]
+if(!dayHas(item)||only&&!only.includes(id))return ''
+const text=[item.choice,item.amount?item.amount+(id==='sleep'?' hours':' min'):'',item.detail].filter(Boolean).join(' · ')
+return '<p class="noteText dayLine"><b>'+title+'</b> '+safe(text)+'</p>'
+}).join('')
+}
+function patternControls(){
+return '<div class=patternBox><label>Explore a pattern<select id=dayCompare>'+dayFields.map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('')+'</select></label><div id=dayResults aria-live=polite></div></div><h3>Doctor summary</h3><p>Choose which details to show beside the ratings and include in the PDF. This also includes any notes in each selected category. The pattern comparison stays off the printout.</p><div id=dayChecks>'+dayFields.map(([id,title])=>'<label><input type=checkbox value="'+id+'"> '+title+'</label>').join('')+'</div>'
+}
+function compareDay(points){
+const id=$('dayCompare').value
+const groups=new Map()
+for(const {x,day} of points){
+const category=day?.[id]?.choice
+if(!category||x.score==='')continue
+if(!groups.has(category))groups.set(category,[])
+groups.get(category).push(Number(x.score))
+}
+const rows=Array.from(groups,([name,list])=>{
+const mean=list.reduce((a,b)=>a+b,0)/list.length
+return '<div class=tPoint><strong>'+safe(name)+'</strong> · '+list.length+' check-in'+(list.length===1?'':'s')+'<div class=tBar><div aria-hidden=true><i style="width:'+mean*25+'%"></i></div><b>'+mean.toFixed(1)+' / 4</b></div></div>'
+}).join('')
+$('dayResults').innerHTML=(rows?'<p>Average impact by response</p>'+rows:'')+(groups.size<2?'<p>To compare, save a rating for this symptom with different responses to the same question across check-ins.</p>':'')+'<small>Only check-ins with both a rating and a selected response count. Each entry counts once, even on the same day. Small samples and other changes can be misleading. These patterns can’t tell you what caused a change. Discuss medication questions with your prescriber.</small>'
 }
 
 const normText=q=>q.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
