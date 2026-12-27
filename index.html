@@ -960,7 +960,7 @@ document.querySelectorAll('textarea,input').forEach(e=>e.value='');document.body
 }
 function setup(){
 let h=document.querySelector('header')
-h.innerHTML=`<button aria-label="Toggle navigation" onclick="openMenu()">☰</button><strong><i>∿</i>BrainWorks <small>Preview</small></strong><div class=search><input id=search type=search autocomplete=off placeholder="Search topics, symptoms, medicines…" aria-label="Search all" oninput="lookup(this.value)" onkeydown="if(event.key==='Enter')$('hits').querySelector('button')?.click()"><div hidden id=hits></div></div><button id=urgent onclick="go(15)">Urgent help</button><button class=primary id=packet onclick="go(4)">Packet</button><nav hidden></nav>`
+h.innerHTML=`<button aria-label="Toggle navigation" onclick="openMenu()">☰</button><strong><i>∿</i>BrainWorks</strong><div class=search><input id=search type=search autocomplete=off placeholder="Search topics, symptoms, medicines…" aria-label="Search all" oninput="lookup(this.value)" onkeydown="if(event.key==='Enter')$('hits').querySelector('button')?.click()"><div hidden id=hits></div></div><button id=urgent onclick="go(15)">Urgent help</button><button class=primary id=packet onclick="go(4)">Packet</button><nav hidden></nav>`
 document.body.insertAdjacentHTML('afterbegin','<div id=rail></div><div id=shade onclick="openMenu()"></div>')
 document.addEventListener('click',e=>{if(!e.target.closest('.search'))$('hits').hidden=true})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('hits').hidden=true;document.body.classList.remove('openNav')}})
