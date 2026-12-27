@@ -174,6 +174,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 #homeInstall[hidden]{display:none!important}.vault summary{cursor:pointer;padding:8px 0;font-weight:650}.quickStart button{max-width:100%;white-space:normal}
 
 #bFile{max-width:100%;overflow:hidden}#bCancel{margin:8px}#bForm button{max-width:100%}
+
+#bSaved[hidden]{display:none!important}#bSaved{margin-top:10px}#bStatus:empty,#bFeedback:empty{display:none}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1656,7 +1658,7 @@ d.showModal()
 function aboutPage(){return `<article class="card pathCard"><h2>What led us here</h2><p>BrainWorks grew out of a parent’s experience of trying to understand ADHD and OCD alongside their child. Learning that OCD can feel very different from person to person helped their family find words for what was happening.</p><p>We wanted other people to have that chance too, whether they’re looking for answers, living with a diagnosis or supporting someone else.</p>
 <h3>How to read these pages</h3><p>These guides are educational drafts. We draw on public health agencies, clinical guidance and research. Stories are fictional. The brain visuals are teaching models or research examples, never measurements of you. The guided questions organize observations without estimating a diagnosis.</p>
 <p>Independent clinical and pediatric review is pending across the site. The original library is dated ${buildDate}. The new navigation and guidance were added 27 Dec 2026. These are publication dates. We have no verified clinical review dates for individual topics.</p>${routeBtn(5,'Sources and limitations')}
-<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Manage them under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
+<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Backup download dates and confirmations are stored locally outside the encrypted history. Manage check-ins under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
 <p>Copying a topic link reveals the topic to whoever receives it. It excludes answers, private notes and other selections. Check your packet or selected printout before sharing.</p>
 <div class=row>${jumpBtn('resetAll()','Clear this session')}</div><h3>Report an issue</h3><p>Include the page title, the wording or behavior that needs attention and a reference if available. Reports on GitHub are public and require a GitHub account. Never include personal details or health information. This is not a monitored support channel.</p>${link('https://github.com/grittymcduff/BrainWorks/issues/new','Report a content or site issue on GitHub')} · ${routeBtn(15)}</article>`}
 const routeIds=['atlas','guides','medicines','activities','packet','sources','recordings','synapse','symptoms','home','compare','physical','safety','check-in','lessons','urgent','saved','worksheets','start','caregiver','right-now','experience','about']
@@ -1715,6 +1717,7 @@ document.querySelector('footer').insertAdjacentHTML('beforeend',routeBtn(22,'Our
 if(initialTopic)openLink(initialTopic);else if(new URLSearchParams(location.search).has('check-in')||homeApp())openLink('#check-in')
 }
 function openLink(hash){
+if(hash==='#backup'){if(!document.querySelector('dialog[open]')){go(21);experienceHistory(false,false,false,true)}return}
 if(hash==='#check-in'){if(!document.querySelector('dialog[open]')){go(9);experienceHistory(false,false,true)}return}
 let match=/^#([a-z-]+)(?:\/(\d+))?$/.exec(hash);if(!match)return
 let k=routeIds.indexOf(match[1]),j=match[2]===undefined?undefined:+match[2]
@@ -1762,7 +1765,7 @@ function erase(){
 if(!confirm('Permanently delete all saved My Experience check-ins from this browser? The current draft stays open.'))return
 try{
 if(localStorage.getItem(slot)!==raw)throw Error()
-localStorage.removeItem(slot)
+localStorage.removeItem(slot);localStorage.removeItem(backupLog)
 key=null;rows=[]
 screen('<p>Saved history deleted. Clear the session separately to remove the open draft.</p>')
 }catch{screen('<p>History changed or storage is unavailable. Close and reopen to check.</p>')}
@@ -2060,36 +2063,41 @@ run(()=>saveEntry({at:Date.now(),impact,quickNames,notes,examples:[],day:structu
 }
 }
 
-function reminderPlan(value,now=new Date()){
+function reminderPlan(value,now=new Date(),frequency='DAILY',on=0){
 const [h,m]=value.split(':').map(Number)
 const day=new Date(now)
 day.setHours(12,0,0,0)
 if(h*60+m<=now.getHours()*60+now.getMinutes())day.setDate(day.getDate()+1)
+if(frequency==='WEEKLY')day.setDate(day.getDate()+(on-day.getDay()+7)%7)
+if(frequency==='MONTHLY'){
+if(on<day.getDate())day.setMonth(day.getMonth()+1,1)
+day.setDate(on)
+}
 const pad=n=>String(n).padStart(2,'0')
 const local=(date,h,m)=>date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+'T'+pad(h)+pad(m)+'00'
 const start=local(day,h,m),endDay=new Date(day)
 if(h===23&&m>=55)endDay.setDate(day.getDate()+1)
 const end=local(endDay,(h+Math.floor((m+5)/60))%24,(m+5)%60)
-const url='https://pixellabarcade.com/brainworks/#check-in'
-const title='Daily check-in'
+const backup=frequency!=='DAILY',url='https://pixellabarcade.com/brainworks/'+(backup?'#backup':'#check-in')
+const title=backup?'Backup reminder':'Daily check-in'
 const stamp=now.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
 const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
-const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BrainWorks//Daily reminder//EN','BEGIN:VEVENT','UID:'+uid+'@pixellabarcade.com','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+end,'RRULE:FREQ=DAILY','SUMMARY:'+title,'DESCRIPTION:'+url,'URL:'+url,'CLASS:PRIVATE','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR','']
-const params=new URLSearchParams({action:'TEMPLATE',text:title,dates:start+'/'+end,details:url,recur:'RRULE:FREQ=DAILY'})
+const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BrainWorks//Reminder//EN','BEGIN:VEVENT','UID:'+uid+'@pixellabarcade.com','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+end,'RRULE:FREQ='+frequency,'SUMMARY:'+title,'DESCRIPTION:'+url,'URL:'+url,'CLASS:PRIVATE','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR','']
+const params=new URLSearchParams({action:'TEMPLATE',text:title,dates:start+'/'+end,details:url,recur:'RRULE:FREQ='+frequency})
 return {ics:lines.join('\r\n'),google:'https://calendar.google.com/calendar/render?'+params,day}
 }
-function dailyReminder(){
+function dailyReminder(backup=false){
 const d=document.createElement('dialog')
 d.className='privateReview vault'
 d.setAttribute('aria-labelledby','remTitle')
-d.innerHTML=`<div class=row><h2 id=remTitle>Daily reminder</h2><button id=remClose>Close</button></div>
+d.innerHTML=`<div class=row><h2 id=remTitle>${backup?"Backup reminder":"Daily reminder"}</h2><button id=remClose>Close</button></div>
 <p>Choose a local time, then add the repeating event to your phone’s calendar. Your calendar sends the alert.</p>
-<label>Remind me every day at<input id=remTime type=time value="20:00" required></label>
+${backup?'<p>This reminds you to download a backup. It won’t save files automatically. Open the link in the browser or app where you keep your history.</p><label>Repeat<select id=remRepeat><option value=WEEKLY>Weekly</option><option value=MONTHLY>Monthly</option></select></label><label>Day<select id=remDay></select></label>':""}<label>Reminder time<input id=remTime type=time value="20:00" required></label>
 <p id=remWhen aria-live=polite></p>
 <div class=row><button class=primary id=remFile>Download calendar file (.ics)</button><a id=remGoogle target=_blank rel="noopener noreferrer" referrerpolicy=no-referrer>Open in Google Calendar</a></div>
 <p id=remStatus role=status></p>
-<p>Use one option. Open the file or calendar, choose a private calendar and check that it repeats daily with a notification at the start. Tap Save or Add. Allow your calendar to send notifications.</p>
-<p>The event says “Daily check-in” and includes a BrainWorks link. Anyone who can see the event may see that link. No personal entries are included.</p>
+<p>Use one option. Open the file or calendar, choose a private calendar and check that the repeat schedule is correct with a notification at the start. Tap Save or Add. Allow your calendar to send notifications.</p>
+<p>The event says “${backup?"Backup reminder":"Daily check-in"}” and includes a BrainWorks link. Anyone who can see the event may see that link. No personal entries are included.</p>
 <small>Edit or delete the repeating series in your calendar to change or stop reminders. Adding it twice can create duplicate alerts.</small>`
 document.body.append(d)
 d.onclose=()=>d.remove()
@@ -2099,10 +2107,21 @@ function update(){
 $('remStatus').textContent=''
 file.disabled=!time.value||!time.validity.valid
 if(file.disabled){link.removeAttribute('href');$('remWhen').textContent='Choose a time.';return}
-const plan=reminderPlan(time.value)
+const plan=reminderPlan(time.value,new Date(),backup?$('remRepeat').value:'DAILY',backup?Number($('remDay').value):0)
 link.href=plan.google
 $('remWhen').textContent='First event · '+plan.day.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' at '+time.value
 return plan
+}
+if(backup){
+const repeat=$('remRepeat'),day=$('remDay')
+repeat.onchange=()=>{
+const weekly=repeat.value==='WEEKLY'
+day.innerHTML=Array.from({length:weekly?7:28},(_,i)=>'<option value="'+(weekly?i:i+1)+'">'+(weekly?new Date(2024,0,7+i).toLocaleDateString(undefined,{weekday:'long'}):'Day '+(i+1)+' of each month')+'</option>').join('')
+day.value=weekly?new Date().getDay():1
+update()
+}
+repeat.onchange()
+day.onchange=update
 }
 time.oninput=update
 link.onclick=()=>{update();$('remStatus').textContent='Check the repeat and notification options before saving in Google Calendar.'}
@@ -2111,10 +2130,10 @@ const plan=update()
 if(!plan)return
 const a=document.createElement('a')
 a.href=URL.createObjectURL(new Blob([plan.ics],{type:'text/calendar;charset=utf-8'}))
-a.download='daily-check-in.ics'
+a.download=backup?'backup-reminder.ics':'daily-check-in.ics'
 d.append(a);a.click();a.remove()
 setTimeout(()=>URL.revokeObjectURL(a.href),60000)
-$('remStatus').textContent='Open daily-check-in.ics and add it to your calendar to finish setup.'
+$('remStatus').textContent='Open '+a.download+' and add it to your calendar to finish setup.'
 }
 update()
 d.showModal()
@@ -2185,20 +2204,21 @@ list(r.notes,text)&&r.notes.length===noteNames.length&&list(r.examples,x=>record
 (r.day===undefined||record(r.day,dayFields.map(x=>x[0]))&&Object.entries(r.day).every(([id,item])=>record(item,['choice','detail','amount','list'])&&Object.values(item).every(text)&&(!item.choice||dayFields.find(x=>x[0]===id)[3].includes(item.choice))))
 }
 function backupPanel(raw,rows,screen,run,finish){
-screen(`<h3>Backup & restore</h3>
+screen(`<h3>Backup & restore</h3><p role=status id=bStatus></p><button onclick="dailyReminder(true)">Set backup reminder</button>
 <p>Move your saved check-ins between devices or into the home screen app. Files stay encrypted with the passphrase used when you saved them. There’s no passphrase recovery.</p>
-${raw?'<p>Download all '+rows.length+' saved check-ins, including notes and medications. Unsaved drafts stay here.</p><button class=primary id=bExport>Download encrypted backup</button>':'<p>No saved history here yet. On your original device, open My notes → Backup & restore and download your encrypted file.</p>'}
+${raw?'<p>Download all '+rows.length+' saved check-ins, including notes and medications. Unsaved drafts stay here.</p><button class=primary id=bExport>Download encrypted backup</button><button hidden id=bSaved>I saved the file</button><p role=status id=bFeedback></p>':'<p>No saved history here yet. On your original device, open My notes → Backup & restore and download your encrypted file.</p>'}
 <p>Transfer the file privately. Keep your passphrase separate. Verify your entries on the new device before deleting the original. Clearing history won’t delete downloaded files.</p>
 <h3>Restore from a file</h3>
 <p>Only open your own BrainWorks backup. It’s read on this device. ${raw?'New entries will be added without replacing existing ones.':'Your backup passphrase will unlock the restored history.'}</p>
 <form autocomplete=off id=bForm><label>Backup file (.json)<input required type=file id=bFile accept=".json,application/json"></label>
 <label>Backup passphrase<input required type=password id=bPass autocomplete=off></label>
 <button id=bPreview>Preview restore</button></form>`)
+const logDownload=backupStatus(raw)
 if(raw)$('bExport').onclick=()=>{
 const a=document.createElement('a')
 a.href=URL.createObjectURL(new Blob(['{"brainworks":1,"box":',raw,'}'],{type:'application/json'}))
 a.download='BrainWorks-'+new Date().toISOString().replace(/[:.]/g,'-')+'.json'
-$('bForm').after(a);a.click();a.remove()
+$('bForm').after(a);a.click();a.remove();logDownload()
 setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 $('vStatus').textContent='Check Downloads or Files for your encrypted backup. Save a fresh copy after new check-ins.'
 }
@@ -2226,6 +2246,44 @@ screen('<h3>Review restore</h3><p>Backup dates · '+new Date(dates[0]).toLocaleD
 $('bCancel').onclick=()=>$('vClose').click()
 if(added.length)$('bConfirm').onclick=()=>run(()=>finish(next,incoming))
 })
+}
+}
+
+const backupLog='brainworks.backupLog.v1'
+function backupStatus(raw){
+const target=$('bStatus')
+if(!raw)return
+const id=JSON.parse(raw).iv.join('.')
+function read(){
+try{return JSON.parse(localStorage.getItem(backupLog))||{}}catch{return {}}
+}
+function display(){
+const log=read(),date=x=>new Date(x).toLocaleString()
+target.textContent=log.confirmed?'Last backup you confirmed here · '+date(log.confirmed)+(log.version!==id?' · Your saved history has changed since then.':''):'No confirmed backup recorded in this browser or app.'
+if(log.started&&log.started!==log.confirmed)target.textContent+=' Download requested · '+date(log.started)+'. Check Files or Downloads before confirming.'
+}
+display()
+return ()=>{
+const started=Date.now()
+const confirmButton=$('bSaved')
+const message=$('bFeedback')
+function record(confirmed){
+try{
+if(localStorage.getItem('brainworks.experience.v1')!==raw)throw Error()
+const log=read()
+if(confirmed&&log.started!==started)throw Error()
+log.started=started
+if(confirmed){log.confirmed=started;log.version=id}
+localStorage.setItem(backupLog,JSON.stringify(log))
+display()
+return true
+}catch{message.textContent='Unable to update the date. Check your download and reopen Backup & restore.';return false}
+}
+message.textContent=''
+confirmButton.hidden=!record(false)
+confirmButton.onclick=()=>{
+if(record(true)){confirmButton.hidden=true;message.textContent='Backup date recorded in this browser or app.'}
+}
 }
 }
 
