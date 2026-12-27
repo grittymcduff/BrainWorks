@@ -168,6 +168,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 #dayFields summary{cursor:pointer;font-weight:650;padding:12px 0}#dayFields details{border-top:1px solid var(--rule)}#dayFields small{color:var(--accent)}.patternBox{padding:14px;border:1px solid var(--rule);border-radius:14px;margin:16px 0}.vault #dayChecks input{display:inline;width:auto;margin:0 6px 0 0}.dayLine{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}.dayLine b{margin-right:6px}
 
 .quickStart{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}.quickStart span{flex:1 1 245px}.quickStart button{min-height:44px}#qForm fieldset{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;margin:10px 0}#qForm fieldset label{flex:1 1 165px;min-width:0;margin:0}#qForm textarea{width:100%;box-sizing:border-box}#qForm input{box-sizing:border-box}#qForm summary{cursor:pointer}#qForm .noteText{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#remGoogle{color:inherit;text-decoration:underline;overflow-wrap:anywhere}#remTime{box-sizing:border-box;max-width:100%}#remFile{white-space:normal;max-width:100%}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1554,7 +1556,7 @@ return `<section class="welcome homeIntro newHome"><div><label>BrainWorks · Men
 <small>Three short questions. No diagnosis or score.</small>
 <div class="homeChoices"><button onclick="go(20)">I need help right now</button><button onclick="beginPath(true)">I’m supporting someone</button><button onclick="chooseGuide(0)">I have a diagnosis</button></div></div>
 <img src="${thumbs[0]}" alt=""></section>
-<section class="card quickStart"><button class=primary onclick="experienceHistory(false,false,true)">Quick daily check-in</button><span>Reuse your symptom and medication lists. Rate today and save privately on this device.</span></section>
+<section class="card quickStart"><button class=primary onclick="experienceHistory(false,false,true)">Quick daily check-in</button><span>Reuse your symptom and medication lists. Rate today and save privately on this device.</span><button onclick="dailyReminder()">Set daily reminder</button></section>
 <section class=storyFront><h2>Do any of these sound familiar?</h2><p>Read a fictional example, see what others might miss and find one way forward.</p>
 <div class="cols humanCards">${[[33,1],[2,0],[8,1]].map(([i,j])=>'<button onclick="openStories(0,'+i+','+j+')"><span>“'+storyIndex[i][j][1]+'”</span><b>Read this story →</b></button>').join('')}</div>
 <div class="row homeRow"><button onclick="openStories()">Find a familiar story</button>${routeBtn(8,'Explore symptoms →')}</div></section>
@@ -1709,6 +1711,7 @@ document.querySelector('footer').insertAdjacentHTML('beforeend',routeBtn(22,'Our
 if(initialTopic)openLink(initialTopic)
 }
 function openLink(hash){
+if(hash==='#check-in'){if(!document.querySelector('dialog[open]')){go(9);experienceHistory(false,false,true)}return}
 let match=/^#([a-z-]+)(?:\/(\d+))?$/.exec(hash);if(!match)return
 let k=routeIds.indexOf(match[1]),j=match[2]===undefined?undefined:+match[2]
 if(k<0||j!==undefined&&!datasets[k]?.[j])return
@@ -2037,6 +2040,66 @@ $('vStatus').textContent='Add a rating, a note or a daily update before saving.'
 if(already()&&!confirm('Add another check-in for today? Both entries will count in your comparisons.'))return
 run(()=>saveEntry({at:Date.now(),impact,quickNames,notes,examples:[],day:structuredClone(state)}))
 }
+}
+
+function reminderPlan(value,now=new Date()){
+const [h,m]=value.split(':').map(Number)
+const day=new Date(now)
+day.setHours(12,0,0,0)
+if(h*60+m<=now.getHours()*60+now.getMinutes())day.setDate(day.getDate()+1)
+const pad=n=>String(n).padStart(2,'0')
+const local=(date,h,m)=>date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+'T'+pad(h)+pad(m)+'00'
+const start=local(day,h,m),endDay=new Date(day)
+if(h===23&&m>=55)endDay.setDate(day.getDate()+1)
+const end=local(endDay,(h+Math.floor((m+5)/60))%24,(m+5)%60)
+const url='https://pixellabarcade.com/brainworks/#check-in'
+const title='Daily check-in'
+const stamp=now.toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
+const uid=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//BrainWorks//Daily reminder//EN','BEGIN:VEVENT','UID:'+uid+'@pixellabarcade.com','DTSTAMP:'+stamp,'DTSTART:'+start,'DTEND:'+end,'RRULE:FREQ=DAILY','SUMMARY:'+title,'DESCRIPTION:'+url,'URL:'+url,'CLASS:PRIVATE','TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:PT0S','DESCRIPTION:'+title,'END:VALARM','END:VEVENT','END:VCALENDAR','']
+const params=new URLSearchParams({action:'TEMPLATE',text:title,dates:start+'/'+end,details:url,recur:'RRULE:FREQ=DAILY'})
+return {ics:lines.join('\r\n'),google:'https://calendar.google.com/calendar/render?'+params,day}
+}
+function dailyReminder(){
+const d=document.createElement('dialog')
+d.className='privateReview vault'
+d.setAttribute('aria-labelledby','remTitle')
+d.innerHTML=`<div class=row><h2 id=remTitle>Daily reminder</h2><button id=remClose>Close</button></div>
+<p>Choose a local time, then add the repeating event to your phone’s calendar. Your calendar sends the alert.</p>
+<label>Remind me every day at<input id=remTime type=time value="20:00" required></label>
+<p id=remWhen aria-live=polite></p>
+<div class=row><button class=primary id=remFile>Download calendar file (.ics)</button><a id=remGoogle target=_blank rel="noopener noreferrer" referrerpolicy=no-referrer>Open in Google Calendar</a></div>
+<p id=remStatus role=status></p>
+<p>Use one option. Open the file or calendar, choose a private calendar and check that it repeats daily with a notification at the start. Tap Save or Add. Allow your calendar to send notifications.</p>
+<p>The event says “Daily check-in” and includes a BrainWorks link. Anyone who can see the event may see that link. No personal entries are included.</p>
+<small>Edit or delete the repeating series in your calendar to change or stop reminders. Adding it twice can create duplicate alerts.</small>`
+document.body.append(d)
+d.onclose=()=>d.remove()
+$('remClose').onclick=()=>d.close()
+const time=$('remTime'),link=$('remGoogle'),file=$('remFile')
+function update(){
+$('remStatus').textContent=''
+file.disabled=!time.value||!time.validity.valid
+if(file.disabled){link.removeAttribute('href');$('remWhen').textContent='Choose a time.';return}
+const plan=reminderPlan(time.value)
+link.href=plan.google
+$('remWhen').textContent='First event · '+plan.day.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})+' at '+time.value
+return plan
+}
+time.oninput=update
+link.onclick=()=>{update();$('remStatus').textContent='Check the repeat and notification options before saving in Google Calendar.'}
+file.onclick=()=>{
+const plan=update()
+if(!plan)return
+const a=document.createElement('a')
+a.href=URL.createObjectURL(new Blob([plan.ics],{type:'text/calendar;charset=utf-8'}))
+a.download='daily-check-in.ics'
+d.append(a);a.click();a.remove()
+setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+$('remStatus').textContent='Open daily-check-in.ics and add it to your calendar to finish setup.'
+}
+update()
+d.showModal()
 }
 
 const normText=q=>q.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
