@@ -1,4 +1,4 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>BrainWorks · Explore symptoms, conditions and support</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/brainworks/app.webmanifest"><link rel="apple-touch-icon" href="/brainworks/icon-180.png"><meta name="theme-color" content="#123d44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>BrainWorks · Explore symptoms, conditions and support</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142f38;font:15px/1.52 "Segoe UI",sans-serif}header,nav,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 4%;background:white;border-bottom:1px solid #dae3e2;justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}strong i{display:inline-block;background:#116e68;color:white;padding:2px 10px;border-radius:12px;font-style:normal;margin-right:8px}button,select,input{font:inherit;border:1px solid #d8e1df;background:white;border-radius:9px;padding:9px 14px;color:inherit;cursor:pointer;font-weight:500}button:hover,select:hover{border-color:#21aa99;color:#128073}nav button{border-color:transparent}nav .on,.chip{background:#def2ec;color:#11665d}.primary,.primary:hover,.on{background:#126c64;color:white}main{max-width:1430px;margin:auto;padding:30px 4%}h1,h2,h3,p{margin:0 0 13px}h1{font-size:34px;letter-spacing:-1.2px}h2{font-size:25px;line-height:1.24;letter-spacing:-.6px}h3{font-size:17px;margin-top:20px}small,footer{font-size:13px;color:#536b72}label,.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:#15746b;display:block;margin:0 0 10px}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:20px}.card,.stage{background:white;border:1px solid #dce5e2;border-radius:19px;padding:25px}.stage{position:relative;background:radial-gradient(ellipse at center,#284857,#101f2b 77%);color:#edf7fa;padding:17px;overflow:hidden;align-self:start}.stage button,.stage select{background:#223a48;border-color:#405763;color:white;font-size:13px;padding:8px 11px}.stage .on{background:#b2efdd;color:#112f37}.tools{justify-content:space-between}.stage small{color:#b8cfd5}#view{height:clamp(340px,48vh,570px);position:relative}canvas{width:100%;height:100%;touch-action:none;cursor:grab}#pin{position:absolute;background:#d1fff1;color:#0e554f;padding:4px 10px;border-radius:7px;pointer-events:none;font-size:13px;font-weight:600}select,input{max-width:100%}aside select,input[type=search]{width:100%;margin-bottom:20px}input[type=range]{accent-color:#83deca;flex:1;min-width:80px;padding:0}hr{border:0;border-top:1px solid #e1e9e8;margin:20px 0}.chip{padding:6px 10px;border-radius:8px;border:0;font-size:14px}.library{grid-template-columns:minmax(255px,1fr) 2.2fr}.list button{display:block;width:100%;text-align:left;margin:4px 0;border:0;padding:12px}.list small{display:block}.list .on small{color:#dcf7f5}.warn{background:#fff3da;color:#694613;border-left:4px solid #e8b450;padding:13px 17px;margin:14px 0;border-radius:6px}.warn p:last-child{margin:0}.hint{background:#eef6f5;padding:14px;border-radius:10px;margin:16px 0}footer{margin-top:20px}a{color:#106b67}article{max-width:840px;margin:auto}section{break-inside:avoid}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:12px}#preview{background:white} @media(max-width:880px){.grid{grid-template-columns:1fr}nav{order:3;width:100%;overflow:auto;flex-wrap:nowrap;gap:0}nav button{white-space:nowrap;padding:8px}.list{max-height:300px;overflow:auto}.card{padding:18px}main{padding:18px 3%}h1{font-size:28px}#view{height:350px}}
 @media print{body{background:white;font-size:11pt;color:black}header,footer,button,.no{display:none!important}main,.card{border:0;padding:0}.warn{border:1px solid;color:black}h2,h3{break-after:avoid}a{color:black}a:after{content:" (" attr(href) ")";font-size:9pt}article{max-width:none}}
@@ -170,6 +170,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 .quickStart{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:16px}.quickStart span{flex:1 1 245px}.quickStart button{min-height:44px}#qForm fieldset{display:flex;flex-wrap:wrap;gap:8px;align-items:end;padding:10px;margin:10px 0}#qForm fieldset label{flex:1 1 165px;min-width:0;margin:0}#qForm textarea{width:100%;box-sizing:border-box}#qForm input{box-sizing:border-box}#qForm summary{cursor:pointer}#qForm .noteText{white-space:pre-wrap;overflow-wrap:anywhere}
 
 #remGoogle{color:inherit;text-decoration:underline;overflow-wrap:anywhere}#remTime{box-sizing:border-box;max-width:100%}#remFile{white-space:normal;max-width:100%}
+
+#homeInstall[hidden]{display:none!important}.vault summary{cursor:pointer;padding:8px 0;font-weight:650}.quickStart button{max-width:100%;white-space:normal}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1556,7 +1558,7 @@ return `<section class="welcome homeIntro newHome"><div><label>BrainWorks · Men
 <small>Three short questions. No diagnosis or score.</small>
 <div class="homeChoices"><button onclick="go(20)">I need help right now</button><button onclick="beginPath(true)">I’m supporting someone</button><button onclick="chooseGuide(0)">I have a diagnosis</button></div></div>
 <img src="${thumbs[0]}" alt=""></section>
-<section class="card quickStart"><button class=primary onclick="experienceHistory(false,false,true)">Quick daily check-in</button><span>Reuse your symptom and medication lists. Rate today and save privately on this device.</span><button onclick="dailyReminder()">Set daily reminder</button></section>
+<section class="card quickStart"><button class=primary onclick="experienceHistory(false,false,true)">Quick daily check-in</button><span>Reuse your symptom and medication lists. Rate today and save privately on this device.</span><button onclick="dailyReminder()">Set daily reminder</button>${homeApp()?"":'<button onclick="homeSetup()">Add to Home Screen</button>'}</section>
 <section class=storyFront><h2>Do any of these sound familiar?</h2><p>Read a fictional example, see what others might miss and find one way forward.</p>
 <div class="cols humanCards">${[[33,1],[2,0],[8,1]].map(([i,j])=>'<button onclick="openStories(0,'+i+','+j+')"><span>“'+storyIndex[i][j][1]+'”</span><b>Read this story →</b></button>').join('')}</div>
 <div class="row homeRow"><button onclick="openStories()">Find a familiar story</button>${routeBtn(8,'Explore symptoms →')}</div></section>
@@ -1708,7 +1710,7 @@ $('packet').onclick=()=>go(21)
 $('packet').title='My experience and patient packet'
 $('packet').setAttribute('aria-label','My experience and patient packet')
 document.querySelector('footer').insertAdjacentHTML('beforeend',routeBtn(22,'Our story & privacy'))
-if(initialTopic)openLink(initialTopic)
+if(initialTopic)openLink(initialTopic);else if(new URLSearchParams(location.search).has('check-in')||homeApp())openLink('#check-in')
 }
 function openLink(hash){
 if(hash==='#check-in'){if(!document.querySelector('dialog[open]')){go(9);experienceHistory(false,false,true)}return}
@@ -2099,6 +2101,52 @@ setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 $('remStatus').textContent='Open daily-check-in.ics and add it to your calendar to finish setup.'
 }
 update()
+d.showModal()
+}
+
+let homePrompt=null
+const homeApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
+window.addEventListener('beforeinstallprompt',event=>{
+event.preventDefault()
+homePrompt=event
+if($('homeInstall'))$('homeInstall').hidden=false
+})
+window.addEventListener('appinstalled',()=>{
+homePrompt=null
+if($('homeInstall'))$('homeInstall').hidden=true
+if($('homeStatus'))$('homeStatus').textContent='Installed. Open BrainWorks from your home screen.'
+})
+function homeSetup(){
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+const old=location.href
+const d=document.createElement('dialog')
+d.className='privateReview vault'
+d.setAttribute('aria-labelledby','homeTitle')
+d.innerHTML=`<div class=row><h2 id=homeTitle>Add to Home Screen</h2><button id=homeClose>Close</button></div>
+<p>Open BrainWorks straight to your daily check-in. You’ll still need your passphrase for saved entries and an internet connection to load the app.</p>
+<button class=primary id=homeInstall hidden>Install BrainWorks</button>
+<p role=status id=homeStatus></p>
+<details ${ios?'open':''}><summary>iPhone or iPad · Safari</summary><p>In Safari, tap Share (sometimes under More), then Add to Home Screen. Turn on Open as Web App if shown and tap Add.</p></details>
+<details ${ios?'':'open'}><summary>Android · Chrome</summary><p>Tap the three-dot menu, then Add to Home screen. Choose Install or Create shortcut and confirm.</p></details>
+<p>Use a private device. Some phones keep app storage separate. If your entries don’t appear, reopen the browser where you saved them. Check-ins don’t sync between browsers.</p>
+<small>Leave this panel open while adding the shortcut. If you’re in another app’s browser, open this page in Safari or Chrome first.</small>`
+document.body.append(d)
+if(location.protocol!=='file:')history.replaceState(history.state,'',location.pathname+'?check-in')
+d.onclose=()=>{if(location.search==='?check-in')history.replaceState(history.state,'',old);d.remove()}
+$('homeClose').onclick=()=>d.close()
+const install=$('homeInstall'),status=$('homeStatus')
+install.hidden=!homePrompt
+install.onclick=async()=>{
+const prompt=homePrompt
+if(!prompt)return
+homePrompt=null
+install.hidden=true
+try{
+await prompt.prompt()
+const result=await prompt.userChoice
+status.textContent=result.outcome==='accepted'?'Installation requested. Check your home screen.':'Installation canceled. You can use the browser menu later.'
+}catch{status.textContent='Use the browser menu below to finish adding BrainWorks.'}
+}
 d.showModal()
 }
 
