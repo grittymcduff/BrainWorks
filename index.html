@@ -176,6 +176,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 #bFile{max-width:100%;overflow:hidden}#bCancel{margin:8px}#bForm button{max-width:100%}
 
 #bSaved[hidden]{display:none!important}#bSaved{margin-top:10px}#bStatus:empty,#bFeedback:empty{display:none}
+
+.autoPanel{padding:14px;margin:14px 0;border:1px solid var(--rule);border-radius:14px}.autoPanel button{white-space:normal;max-width:100%}.autoPanel p:empty{display:none}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -1658,7 +1660,7 @@ d.showModal()
 function aboutPage(){return `<article class="card pathCard"><h2>What led us here</h2><p>BrainWorks grew out of a parent’s experience of trying to understand ADHD and OCD alongside their child. Learning that OCD can feel very different from person to person helped their family find words for what was happening.</p><p>We wanted other people to have that chance too, whether they’re looking for answers, living with a diagnosis or supporting someone else.</p>
 <h3>How to read these pages</h3><p>These guides are educational drafts. We draw on public health agencies, clinical guidance and research. Stories are fictional. The brain visuals are teaching models or research examples, never measurements of you. The guided questions organize observations without estimating a diagnosis.</p>
 <p>Independent clinical and pediatric review is pending across the site. The original library is dated ${buildDate}. The new navigation and guidance were added 27 Dec 2026. These are publication dates. We have no verified clinical review dates for individual topics.</p>${routeBtn(5,'Sources and limitations')}
-<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Backup download dates and confirmations are stored locally outside the encrypted history. Manage check-ins under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
+<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Optional automatic backup updates an encrypted file you choose. Your storage provider may sync that file. This browser remembers file access until you disconnect it or clear site data. Backup download dates and confirmations are stored locally outside the encrypted history. Manage check-ins under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
 <p>Copying a topic link reveals the topic to whoever receives it. It excludes answers, private notes and other selections. Check your packet or selected printout before sharing.</p>
 <div class=row>${jumpBtn('resetAll()','Clear this session')}</div><h3>Report an issue</h3><p>Include the page title, the wording or behavior that needs attention and a reference if available. Reports on GitHub are public and require a GitHub account. Never include personal details or health information. This is not a monitored support channel.</p>${link('https://github.com/grittymcduff/BrainWorks/issues/new','Report a content or site issue on GitHub')} · ${routeBtn(15)}</article>`}
 const routeIds=['atlas','guides','medicines','activities','packet','sources','recordings','synapse','symptoms','home','compare','physical','safety','check-in','lessons','urgent','saved','worksheets','start','caregiver','right-now','experience','about']
@@ -1747,7 +1749,7 @@ function experienceHistory(save,timeline=false,quick=false,transfer=false){
 if(save&&(!validImpact()||!validDay()))return
 const slot='brainworks.experience.v1', draft={at:Date.now(),day:structuredClone(dayDraft),impact:impactDraft.map(x=>({...x,name:x.name.trim()})),notes:wordsOnly.slice(),examples:kept.map(k=>optionsMemory[k])}
 const filled=x=>Object.values(x.day).some(dayHas)||x.impact.length||x.examples.length||x.notes.some(s=>s.trim())
-let raw,key,rows=[],busy=false
+let raw,key,rows=[],busy=false,autoMessage=''
 const d=document.createElement('dialog')
 d.className='privateReview vault'
 d.setAttribute('aria-label','My experience history')
@@ -1762,10 +1764,10 @@ d.scrollTop=0
 $('vClose').focus()
 }
 function erase(){
-if(!confirm('Permanently delete all saved My Experience check-ins from this browser? The current draft stays open.'))return
+if(!confirm('Permanently delete all saved My Experience check-ins from this browser? Automatic backup will stop. Files already saved elsewhere remain. The current draft stays open.'))return
 try{
 if(localStorage.getItem(slot)!==raw)throw Error()
-localStorage.removeItem(slot);localStorage.removeItem(backupLog)
+localStorage.removeItem(slot);localStorage.removeItem(backupLog);if(localStorage.getItem(autoFlag)){localStorage.removeItem(autoFlag);autoRecord(null).catch(()=>{})}
 key=null;rows=[]
 screen('<p>Saved history deleted. Clear the session separately to remove the open draft.</p>')
 }catch{screen('<p>History changed or storage is unavailable. Close and reopen to check.</p>')}
@@ -1788,23 +1790,24 @@ const enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),
 let salt
 async function run(fn){
 if(busy)return
-busy=true
+busy=true;autoMessage=''
 d.querySelectorAll('button,input,select,textarea').forEach(b=>b.disabled=true)
 $('vStatus').textContent='Working…'
 try{await fn()}catch(e){$('vStatus').textContent=e.message==='unlock'?'Cannot unlock. Check your passphrase. Saved data may also be damaged.':'Changes could not be saved. Check available space and reopen history if another tab made changes. Your draft is still here.'}
-finally{busy=false;d.querySelectorAll('button:not(#tPrint),input,select,textarea').forEach(b=>b.disabled=false)}
+finally{busy=false;if(autoMessage&&d.isConnected){const msg=document.createElement('p');msg.setAttribute('role','status');msg.textContent=autoMessage;d.querySelector('h2').parentElement.after(msg)}d.querySelectorAll('button:not(#tPrint),input,select,textarea').forEach(b=>b.disabled=false)}
 }
 async function commit(next){
 const iv=random(12)
 const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(next)))
 const value=JSON.stringify({salt:[...salt],iv:[...iv],data:[...bytes(data)]})
-const write=()=>{
+const write=async()=>{
 if(localStorage.getItem(slot)!==raw)throw Error()
 localStorage.setItem(slot,value)
 raw=value;rows=next
+autoMessage=await autoAfter(value)
 }
 if(navigator.locks)await navigator.locks.request(slot,write)
-else write()
+else await write()
 }
 function transferScreen(){
 backupPanel(raw,rows,screen,run,async(next,incoming)=>{
@@ -2214,6 +2217,7 @@ ${raw?'<p>Download all '+rows.length+' saved check-ins, including notes and medi
 <label>Backup passphrase<input required type=password id=bPass autocomplete=off></label>
 <button id=bPreview>Preview restore</button></form>`)
 const logDownload=backupStatus(raw)
+if(raw)autoPanel(raw,run)
 if(raw)$('bExport').onclick=()=>{
 const a=document.createElement('a')
 a.href=URL.createObjectURL(new Blob(['{"brainworks":1,"box":',raw,'}'],{type:'application/json'}))
@@ -2284,6 +2288,118 @@ confirmButton.hidden=!record(false)
 confirmButton.onclick=()=>{
 if(record(true)){confirmButton.hidden=true;message.textContent='Backup date recorded in this browser or app.'}
 }
+}
+}
+
+const autoFlag='brainworks.auto.v1',autoSlot='brainworks.experience.v1'
+const backupText=raw=>'{"brainworks":1,"box":'+raw+'}'
+const autoGuard=fn=>navigator.locks.request(autoSlot,fn)
+function autoRecord(value){
+return new Promise((resolve,reject)=>{
+const req=indexedDB.open('brainworks-file-v1',1)
+req.onupgradeneeded=()=>req.result.createObjectStore('files')
+req.onerror=req.onblocked=()=>reject(Error())
+req.onsuccess=()=>{
+const db=req.result
+try{
+const tx=db.transaction('files',value===undefined?'readonly':'readwrite'),store=tx.objectStore('files')
+const request=value===undefined?store.get('backup'):value===null?store.delete('backup'):store.put(value,'backup')
+tx.oncomplete=()=>resolve(request.result)
+tx.onabort=()=>reject(Error())
+}catch(e){reject(e)}finally{db.close()}
+}
+})
+}
+async function autoDigest(text){
+return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).join('.')
+}
+async function writeAuto(handle,raw,prior){
+if(localStorage.getItem(autoSlot)!==raw)throw Error()
+if(await handle.queryPermission({mode:'readwrite'})!=='granted')throw Error()
+const current=await handle.getFile()
+if(prior?current.size>16777216||await autoDigest(await current.text())!==prior.hash:current.size!==0)throw Error()
+const text=backupText(raw),hash=await autoDigest(text)
+if(localStorage.getItem(autoSlot)!==raw)throw Error()
+if(!prior||prior.hash!==hash){
+const out=await handle.createWritable()
+try{await out.write(text);await out.close()}catch(e){try{await out.abort()}catch{}throw e}
+}
+if(await (await handle.getFile()).text()!==text)throw Error()
+if(localStorage.getItem(autoSlot)!==raw)throw Error()
+const id=prior?.id||crypto.randomUUID()
+await autoRecord({handle,id,hash,at:Date.now(),salt:JSON.parse(raw).salt.join('.')})
+localStorage.setItem(autoFlag,id)
+}
+async function autoAfter(raw){
+try{
+const id=localStorage.getItem(autoFlag)
+if(!id)return ''
+const prior=await autoRecord()
+if(!prior||prior.id!==id||prior.salt!==JSON.parse(raw).salt.join('.'))throw Error()
+await writeAuto(prior.handle,raw,prior)
+return 'Encrypted backup file updated. Check your drive for sync status.'
+}catch{
+return 'Saved on this device. Automatic backup needs attention. Open Backup & restore to reconnect or download a copy.'
+}
+}
+function autoPanel(raw,run){
+const div=document.createElement('section')
+div.className='autoPanel'
+$('bStatus').after(div)
+const supported=!!(window.showSaveFilePicker&&navigator.locks&&'indexedDB' in window)
+const fileName=()=> 'BrainWorks-'+Date.now()+'.json'
+const shareFile=()=>new File([backupText(raw)],fileName(),{type:'application/json'})
+let share=false
+try{share=!!navigator.canShare?.({files:[shareFile()]})}catch{}
+const currentId=localStorage.getItem(autoFlag),active=!!currentId
+div.innerHTML=`<h3>Automatic file backup</h3>
+<p id=autoState role=status></p>
+${supported?'<p>Use a unique filename. Choose a new file inside a private iCloud Drive or Google Drive folder that syncs on this device. BrainWorks updates one encrypted file when you save, restore or delete an entry here. Use a different file for each browser or app.</p><p>Allow ongoing access if offered. Your drive handles cloud sync. BrainWorks can verify the local file only. Turning this off or clearing history leaves the file in place.</p>':'<p>This browser doesn’t offer ongoing file access. Download your encrypted backup and save it to iCloud Drive or Google Drive. Use a reminder for future copies.</p>'}
+<div class=row>${supported?'<button id=autoChoose>Choose a new backup file</button>':''}${active?(supported?'<button id=autoRetry>Reconnect & update</button>':'')+'<button id=autoStop>Turn off automatic backup</button>':''}${share?'<button id=autoShare>Share encrypted file</button>':''}</div><p id=autoFeedback role=status></p>`
+const status=$('autoState'),feedback=$('autoFeedback')
+let prior
+if(active){
+status.textContent='Checking saved file access…'
+autoRecord().then(async rec=>{
+if(!rec||rec.id!==localStorage.getItem(autoFlag)||rec.salt!==JSON.parse(raw).salt.join('.'))throw Error()
+prior=rec
+const granted=await rec.handle.queryPermission({mode:'readwrite'})==='granted'
+if(granted){const disk=await rec.handle.getFile();if(disk.size>16777216||await autoDigest(await disk.text())!==rec.hash){status.textContent='The selected file changed outside BrainWorks. Choose a new backup file to resume.';return}}
+status.textContent='Last file verified · '+new Date(rec.at).toLocaleString()+' · '+rec.handle.name+'. '+(!granted?'Reconnect to allow writes.':rec.hash!==await autoDigest(backupText(raw))?'History changed. Update the file.':'Automatic backup enabled.')
+}).catch(()=>status.textContent='File unavailable. Choose a new backup file or turn automatic backup off.')
+}else status.textContent='Automatic backup is off.'
+function update(pick){
+run(async()=>{
+try{
+let handle
+if(pick)handle=await window.showSaveFilePicker({suggestedName:fileName(),types:[{description:'Encrypted BrainWorks backup',accept:{'application/json':['.json']}}]})
+else{
+if(!prior||await prior.handle.requestPermission({mode:'readwrite'})!=='granted')throw Error()
+handle=prior.handle
+}
+await autoGuard(async()=>{
+if(localStorage.getItem(autoFlag)!==currentId||!pick&&currentId!==prior.id)throw Error()
+await writeAuto(handle,raw,pick?null:prior)
+})
+div.remove();autoPanel(raw,run)
+$('vStatus').textContent='Encrypted file verified. Check your drive to confirm cloud sync.'
+}catch(e){
+$('vStatus').textContent=''
+feedback.textContent=e.name==='AbortError'?'Canceled. Settings unchanged.':'Could not verify this file. Check access and space, or choose a fresh filename. Existing or externally changed files are protected.'
+}
+})
+}
+if($('autoChoose'))$('autoChoose').onclick=()=>update(true)
+if($('autoRetry'))$('autoRetry').onclick=()=>update(false)
+if($('autoStop'))$('autoStop').onclick=()=>run(async()=>{
+const stop=async()=>{if(localStorage.getItem(autoFlag)!==currentId)throw Error();localStorage.removeItem(autoFlag);await autoRecord(null)}
+if(navigator.locks)await autoGuard(stop);else await stop()
+div.remove();autoPanel(raw,run)
+$('vStatus').textContent='Automatic backup off. Remove any copies in your drive separately.'
+})
+if(share)$('autoShare').onclick=async()=>{
+try{await navigator.share({files:[shareFile()]});feedback.textContent='Check that your private drive saved the file.'}
+catch{feedback.textContent='Sharing did not finish. You can still download a copy.'}
 }
 }
 
