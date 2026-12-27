@@ -160,6 +160,8 @@ body[data-section="20"] .search,body[data-section="20"] #packet,body[data-sectio
 @media(max-width:680px){.newHome,.pathOptions{grid-template-columns:1fr}.homeChoices{display:grid;gap:5px}.newHome .begin{width:100%;font-size:16px}.newHome small{font-size:13px}.homeChoices button{min-height:37px}.humanCards{gap:12px}.pathOptions button{padding:12px}.newHome h1{letter-spacing:-1px}.pathCard{padding:16px}.pathCard .row button{max-width:100%}header #packet{padding:7px 5px}.symList select{max-width:100%}.noteLine{flex-wrap:wrap}}
 @media print{body[data-section="21"]:not(:has(#singleStory)) main{display:none!important}body[data-section="21"]:not(:has(#singleStory)):before{content:"Use Review for printing to choose what to include."}.privateReview{display:none!important}}
 
+
+.vault{width:min(740px,94vw);overflow-wrap:anywhere}.vault label{display:block;margin:12px 0}.vault input,.vault select{display:block;width:100%;min-width:0;margin-top:6px;font-size:16px}.vault form{margin-bottom:18px}.vPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.vPair>div{padding:12px;border:1px solid var(--rule);border-radius:12px}.vPair p{white-space:pre-wrap}.vPair p:empty:before{content:"No entry"}.vault .row{margin:14px 0;flex-wrap:wrap}
 </style>
 <header><strong><i>∿</i>BrainWorks</strong><nav></nav><button class=primary id=packet onclick="go(4)">Patient packet</button></header><main><div class=tools id=bar></div><div id=app></div><footer>Educational use only · Illustrative network links cannot diagnose an individual. Review clinical material before sharing. <button onclick="go(5)">Sources & limitations</button></footer></main>
 <script>
@@ -937,7 +939,7 @@ function openMenu(){document.body.classList.toggle(smallScreen()?'openNav':'comp
 function openFromSymptoms(i){category='';sxPick=[i];go(8,i)}
 function toggleStar(){stars=stars.includes(currentToken)?stars.filter(t=>t!==currentToken):[currentToken,...stars];$('star').textContent=stars.includes(currentToken)?'★ Saved':'☆ Save'}
 function resetAll(){
-if(!confirm('Clear selections, worksheets, check-ins, notes and bookmarks in this tab?'))return
+if(!confirm('Clear temporary notes, selections, worksheets and bookmarks in this tab? Saved My Experience history will remain.'))return
 document.querySelectorAll('textarea,input').forEach(e=>e.value='');document.body.replaceChildren();location.reload()
 }
 function setup(){
@@ -1617,8 +1619,9 @@ if($('storyBrowser'))$('storyStatus').textContent=j<0?'Saved in My experience.':
 function drawNotes(){
 $('journal').innerHTML=noteNames.map((t,i)=>'<section class=card><h3>'+t+'</h3>'+kept.filter(k=>optionsMemory[k].group===i).map(k=>'<div class=noteLine><span>'+safe(optionsMemory[k].text)+'</span>'+jumpBtn('toggleKeep('+k+')','Remove','chip')+'</div>').join('')+'<label for=note'+i+'>In my own words</label><textarea id=note'+i+' autocomplete=off spellcheck=false maxlength=700 rows=3 placeholder="'+notePrompts[i]+'" oninput="wordsOnly['+i+']=this.value">'+safe(wordsOnly[i])+'</textarea></section>').join('')
 }
+function journalTools(){return '<div class=row><button class=primary onclick="experienceHistory(true)">Save check-in</button><button onclick="experienceHistory(false)">Check-in history</button></div>'}
 function journalPage(){
-return '<div class=pathCard><p>Collect examples, questions and ideas here. Your notes stay in this page until you clear it or reload. Avoid names or identifying details. Your notes aren’t added to the patient packet or shared links.</p><div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+routeBtn(16,'Saved topics')+routeBtn(4,'Patient packet')+'</div><div id=journal></div><div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+jumpBtn('resetAll()','Clear session')+'</div></div>'
+return '<div class=pathCard><p>Collect examples, questions and ideas here. Drafts disappear on reload or when you clear the session. Choose Save check-in each time you want to keep a dated copy in this browser. Avoid names or identifying details. Your notes aren’t added to the patient packet or shared links.</p>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+routeBtn(16,'Saved topics')+routeBtn(4,'Patient packet')+'</div><div id=journal></div>'+journalTools()+'<div class=row>'+jumpBtn('reviewNotes()','Review for printing','primary')+jumpBtn('resetAll()','Clear session')+'</div></div>'
 }
 function reviewNotes(){
 const d=document.createElement('dialog')
@@ -1640,7 +1643,7 @@ d.showModal()
 function aboutPage(){return `<article class="card pathCard"><h2>What led us here</h2><p>BrainWorks grew out of a parent’s experience of trying to understand ADHD and OCD alongside their child. Learning that OCD can feel very different from person to person helped their family find words for what was happening.</p><p>We wanted other people to have that chance too, whether they’re looking for answers, living with a diagnosis or supporting someone else.</p>
 <h3>How to read these pages</h3><p>These guides are educational drafts. We draw on public health agencies, clinical guidance and research. Stories are fictional. The brain visuals are teaching models or research examples, never measurements of you. The guided questions organize observations without estimating a diagnosis.</p>
 <p>Independent clinical and pediatric review is pending across the site. The original library is dated ${buildDate}. The new navigation and guidance were added 27 Dec 2026. These are publication dates. We have no verified clinical review dates for individual topics.</p>${routeBtn(5,'Sources and limitations')}
-<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets them. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
+<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Manage them under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. External sites have their own policies.</p>
 <p>Copying a topic link reveals the topic to whoever receives it. It excludes answers, private notes and other selections. Check your packet or selected printout before sharing.</p>
 <div class=row>${jumpBtn('resetAll()','Clear this session')}</div><h3>Report an issue</h3><p>Include the page title, the wording or behavior that needs attention and a reference if available. Reports on GitHub are public and require a GitHub account. Never include personal details or health information. This is not a monitored support channel.</p>${link('https://github.com/grittymcduff/BrainWorks/issues/new','Report a content or site issue on GitHub')} · ${routeBtn(15)}</article>`}
 const routeIds=['atlas','guides','medicines','activities','packet','sources','recordings','synapse','symptoms','home','compare','physical','safety','check-in','lessons','urgent','saved','worksheets','start','caregiver','right-now','experience','about']
@@ -1721,6 +1724,108 @@ if([18,19,20,21,22,15,16,4].includes(k))$('star')?.remove()
 if([0,1,2,3,5,6,7,8,10,11,12,13,14,15,17,20,22].includes(k))bar.insertAdjacentHTML('beforeend','<button id=shareTopic onclick="shareTopic()" title="Copies only the public topic, never your answers">Copy topic link</button>')
 if(k===1&&who===2||k===2&&who===2)bar.querySelector('button[onclick="present()"]')?.removeAttribute('hidden')
 if(k===8&&sxPick.length&&smallScreen())$('result').scrollIntoView()
+}
+
+function experienceHistory(save){
+const slot='brainworks.experience.v1', draft={at:Date.now(),notes:wordsOnly.slice(),examples:kept.map(k=>optionsMemory[k])}
+const filled=x=>x.examples.length||x.notes.some(s=>s.trim())
+let raw,key,rows=[],busy=false
+const d=document.createElement('dialog')
+d.className='privateReview vault'
+d.setAttribute('aria-label','My experience history')
+document.body.append(d)
+d.showModal()
+d.oncancel=e=>{if(busy)e.preventDefault()}
+d.onclose=()=>{key=null;rows=[];d.remove()}
+function screen(html){
+d.innerHTML='<div class=row><h2>My check-ins</h2><button id=vClose>Close & lock</button></div>'+html+'<p role=status id=vStatus></p>'
+$('vClose').onclick=()=>d.close()
+d.scrollTop=0
+$('vClose').focus()
+}
+function erase(){
+if(!confirm('Permanently delete all saved My Experience check-ins from this browser? The current draft stays open.'))return
+try{
+if(localStorage.getItem(slot)!==raw)throw Error()
+localStorage.removeItem(slot)
+key=null;rows=[]
+screen('<p>Saved history deleted. Clear the session separately to remove the open draft.</p>')
+}catch{screen('<p>History changed or storage is unavailable. Close and reopen to check.</p>')}
+}
+try{raw=localStorage.getItem(slot)}catch{screen('<p>Browser storage is blocked. You can still write temporary notes and review them for printing.</p>');return}
+if(save&&!filled(draft)){screen('<p>Write a note or choose an example before saving a check-in.</p>');return}
+if(!raw&&!save){screen('<p>No saved check-ins in this browser yet. Add a note, then choose Save check-in. Come back here to compare dates.</p>');return}
+screen('<h3>'+(save?'Save a dated copy':'View saved check-ins')+'</h3><p>Use a private device. Saved copies are encrypted in this browser only. Anyone with your passphrase and browser access can read them. Clearing site data or ending private browsing may erase them.</p>'+
+(!raw?'<p>Choose a unique passphrase of at least 12 characters. There is no recovery if you forget it.</p>':'')+
+'<form id=vForm autocomplete=off><label>Passphrase<input type=password id=vPass autocomplete=off minlength=12 required></label>'+(!raw?'<label>Repeat passphrase<input type=password id=vAgain autocomplete=off required></label>':'')+'<button class=primary>'+(save?'Save on this device':'Unlock history')+'</button></form>'+(raw?'<button id=vErase>Delete all saved check-ins</button>':''))
+if(raw)$('vErase').onclick=erase
+if(!window.crypto?.subtle){$('vForm').remove();$('vStatus').textContent='Encryption unavailable. Use a secure browser connection.';return}
+const enc=new TextEncoder(),random=n=>crypto.getRandomValues(new Uint8Array(n)),bytes=a=>new Uint8Array(a)
+let salt
+async function run(fn){
+if(busy)return
+busy=true
+d.querySelectorAll('button,input,select').forEach(b=>b.disabled=true)
+$('vStatus').textContent='Working…'
+try{await fn()}catch(e){$('vStatus').textContent=e.message==='unlock'?'Cannot unlock. Check your passphrase. Saved data may also be damaged.':'Changes could not be saved. Check available space and reopen history if another tab made changes. Your draft is still here.'}
+finally{busy=false;d.querySelectorAll('button,input,select').forEach(b=>b.disabled=false)}
+}
+async function commit(next){
+const iv=random(12)
+const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(JSON.stringify(next)))
+const value=JSON.stringify({salt:[...salt],iv:[...iv],data:[...bytes(data)]})
+const write=()=>{
+if(localStorage.getItem(slot)!==raw)throw Error()
+localStorage.setItem(slot,value)
+raw=value;rows=next
+}
+if(navigator.locks)await navigator.locks.request(slot,write)
+else write()
+}
+$('vForm').onsubmit=e=>{
+e.preventDefault()
+if(!raw&&$('vPass').value!==$('vAgain').value){$('vStatus').textContent='Passphrases do not match.';return}
+run(async()=>{
+try{
+const box=raw?JSON.parse(raw):null
+salt=box?bytes(box.salt):random(16)
+const base=await crypto.subtle.importKey('raw',enc.encode($('vPass').value),'PBKDF2',false,['deriveKey'])
+key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:600000},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+if(box)rows=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(box.iv)},key,bytes(box.data))))
+}catch{throw Error('unlock')}
+if(save){
+await commit([draft,...rows])
+key=null;rows=[]
+screen('<p>Check-in saved and locked. Later edits need another save. Your draft remains visible until you clear the session or reload.</p>')
+}else show(0,rows.length>1?1:-1)
+})
+}
+function show(i,j){
+const date=r=>new Date(r.at).toLocaleString()
+const options=n=>rows.map((r,k)=>'<option value="'+k+'" '+(k===n?'selected':'')+'>#'+(rows.length-k)+' · '+safe(date(r))+'</option>').join('')
+function entry(r,g){
+const parts=[r.notes[g],...r.examples.filter(x=>x.group===g).map(x=>x.text)].filter(x=>x.trim())
+return '<div><small>'+safe(date(r))+'</small><p class=noteText>'+parts.map(safe).join('<br>')+'</p></div>'
+}
+screen('<label>Selected check-in<select id=vOne>'+options(i)+'</select></label><label>Compare with<select id=vTwo><option value="-1">No comparison</option>'+options(j)+'</select></label><p>What felt easier or harder? What helped?</p>'+
+noteNames.map((name,g)=>'<h3>'+name+'</h3><div class=vPair>'+entry(rows[i],g)+(j>=0?entry(rows[j],g):'')+'</div>').join('')+
+'<div class=row><button id=vLoad class=primary>Copy selected into draft</button><button id=vRemove>Delete selected</button></div>')
+$('vOne').onchange=$('vTwo').onchange=()=>{
+let a=+$('vOne').value,b=+$('vTwo').value
+show(a,a===b?-1:b)
+}
+$('vLoad').onclick=()=>{
+if(!confirm('Copy the selected check-in into your temporary draft? This replaces any unsaved notes and examples. The copy stays visible after locking until you reload or clear the session.'))return
+wordsOnly.splice(0,wordsOnly.length,...rows[i].notes)
+kept.length=0
+for(const x of rows[i].examples){keepButton(x.group,x.text);kept.push(optionsMemory.findIndex(o=>o.group===x.group&&o.text===x.text))}
+drawNotes();d.close();$('journal').scrollIntoView()
+}
+$('vRemove').onclick=()=>{
+if(rows.length===1)return erase()
+if(confirm('Delete the saved check-in from '+date(rows[i])+'? This cannot be undone.'))run(async()=>{await commit(rows.filter((_,n)=>n!==i));show(0,-1);$('vStatus').textContent='Check-in deleted.'})
+}
+}
 }
 
 const normText=q=>q.toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9]+/g,' ').trim()
