@@ -1,4 +1,178 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/brainworks/app.webmanifest"><link rel="apple-touch-icon" href="/brainworks/icon-180.png"><meta name="theme-color" content="#123d44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>BrainWorks · Explore symptoms, conditions and support</title><script>try{if(location.hostname==='pixellabarcade.com'&&!navigator.webdriver&&localStorage.getItem('skipgc')!=='t'){var gcPing=new Image();gcPing.referrerPolicy='no-referrer';gcPing.src='https://grittymcduff.goatcounter.com/count?p=%2Fbrainworks&t=BrainWorks&rnd='+Math.random().toString(36).slice(2,7)}}catch(e){}</script>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/brainworks/app.webmanifest"><link rel="apple-touch-icon" href="/brainworks/icon-180.png"><meta name="theme-color" content="#123d44"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>BrainWorks · Explore symptoms, conditions and support</title><script data-pla-app="brainworks">
+/* PixelLab Arcade analytics v1.0.0 | classic script, local or inline.
+ * Include only on individual production entry pages. No action on import
+ * without an explicit data-pla-app. See README.md for the event contract.
+ */
+;(() => {
+  'use strict';
+  try {
+    const script = document.currentScript;
+    const app = script?.getAttribute('data-pla-app');
+    const arcade = 'https://pixellabarcade.com';
+    const endpoint = 'https://grittymcduff.goatcounter.com/count';
+
+    // Full list of supported apps. Never infer an app from user-controlled data.
+    // The two future profiles require a separate release flag on the script.
+    const profiles = new Map([
+      ['rainfall', {
+        origin: arcade, path: '/games/rainfall', title: 'Rainfall',
+        entries: ['', '/', '/index.html', '/Rainfall-Resonance.html']
+      }],
+      ['crownwatch', {
+        origin: arcade, path: '/games/crownwatch', title: 'Crownwatch',
+        entries: ['', '/', '/index.html', '/home-fires.html', '/long-watch.html']
+      }],
+      ['brainworks', {
+        origin: arcade, path: '/brainworks', title: 'BrainWorks',
+        entries: ['', '/', '/index.html']
+      }],
+      ['focusproject', {
+        origin: 'https://grittymcduff.github.io', path: '/FocusProject',
+        title: 'Mechanical Explorer', entries: ['', '/', '/index.html']
+      }],
+      ['yara', {
+        future: true, origin: 'https://yara.pixellabarcade.com', base: '',
+        path: '/games/yara', title: 'Yara', entries: ['/', '/index.html']
+      }],
+      ['tidewatch', {
+        future: true, origin: 'https://tidewatch.pixellabarcade.com', base: '',
+        path: '/games/tidewatch', title: 'Tidewatch', entries: ['/', '/index.html']
+      }]
+    ]);
+    const profile = profiles.get(app);
+    if (!profile || (profile.future && script.getAttribute('data-pla-release') !== 'public')) return;
+
+    function onEntry() {
+      return window.top === window && location.origin === profile.origin &&
+        profile.entries.some(suffix => location.pathname === (profile.base ?? profile.path) + suffix);
+    }
+
+    // Evaluate the boundary before touching storage or installing anything.
+    const installed = Symbol.for('pixellabarcade.analytics.installed');
+    if (!onEntry() || document[installed] || 'PixelLabAnalytics' in window) return;
+
+    // Treat test indicators as vetoes. No query string can enable reporting.
+    const testKeys = new Set([
+      'test', 'testing', 'e2e', 'playtest', 'autoplaytest', 'qa', 'ci', 'automated',
+      'automation', 'playwright', 'webdriver', 'bench', 'benchmark', 'debug',
+      'smoke', 'perf', 'manual', 'noanalytics', 'notrack', 'skipgc', 'toggle-goatcounter'
+    ]);
+    function excludedUrl() {
+      for (const raw of [location.search.slice(1), location.hash.slice(1)]) {
+        if (!raw) continue;
+        const decoded = decodeURIComponent(raw).toLowerCase();
+        if (decoded.includes('footbridge')) return true;
+        for (const field of decoded.split(/[?&#;/]/)) {
+          const [name, value] = field.split('=');
+          if (testKeys.has(name) ||
+              (['mode', 'run'].includes(name) && testKeys.has(value)) ||
+              (['analytics', 'tracking'].includes(name) && ['off','false','0'].includes(value))) return true;
+        }
+      }
+      return false;
+    }
+
+    let stopped = false;
+    let visited = false;
+    let engaged = false;
+    function permitted() {
+      if (stopped) return false;
+      try {
+        const nav = window.navigator;
+        if (onEntry() && !window.__PLA_PLAYTEST__ && !nav.webdriver &&
+            !window.Cypress && !window.__playwright__binding__ && !window.__pwInitScripts &&
+            !/bot\b|crawler|spider|headless|phantomjs|playwright|puppeteer|selenium|lighthouse|prerender|pagespeed|webpagetest|facebookexternalhit/i.test(nav.userAgent) &&
+            !nav.globalPrivacyControl &&
+            ![nav.doNotTrack, window.doNotTrack, nav.msDoNotTrack].some(
+              v => /^(1|yes|true)$/i.test(String(v))) &&
+            nav.onLine !== false && !excludedUrl() && typeof window.fetch === 'function' &&
+            window.localStorage.getItem('skipgc') !== 't') return true;
+      } catch { /* A blocked storage read or browser API must fail closed. */ }
+      stopped = true;
+      return false;
+    }
+
+    if (!permitted()) return;
+    Object.defineProperty(document, installed, {value: true});
+
+    function send(isEvent) {
+      // Only constants enter this request. No title, referrer, search, fragment,
+      // screen metrics, event details, identifiers or game state from the page.
+      const fields = new URLSearchParams();
+      fields.set('p', isEvent ? app + '-engaged' : profile.path);
+      fields.set('t', profile.title);
+      if (isEvent) fields.set('e', '1');
+      try {
+        const pending = window.fetch(endpoint + '?' + fields, {
+          method: 'GET', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+          cache: 'no-store', redirect: 'follow'
+        });
+        pending.catch(() => { stopped = true; });
+        return true; // Attempted only. A no-cors response is opaque.
+      } catch {
+        stopped = true;
+        return false;
+      }
+    }
+
+    function visible() {
+      return !document.prerendering && document.visibilityState === 'visible';
+    }
+    function visit() {
+      if (visited || stopped || !permitted() || !visible()) return;
+      visited = true;
+      send(false);
+    }
+    function engage(event) {
+      try {
+        if (engaged || stopped || !visited || !visible() ||
+            !(event instanceof Event) || event.isTrusted !== true || !event.eventPhase ||
+            !['click', 'keydown', 'pointerdown', 'pointerup', 'touchend'].includes(event.type) ||
+            event.repeat || (event.type.startsWith('pointer') && event.isPrimary === false) || event.button > 0 ||
+            event.altKey || event.ctrlKey || event.metaKey || !permitted()) return false;
+        engaged = true;
+        return send(true);
+      } catch { return false; }
+    }
+
+    Object.defineProperty(window, 'PixelLabAnalytics', {
+      value: Object.freeze({engage, stop() { stopped = true; }})
+    });
+    if (!visible()) {
+      document.addEventListener('visibilitychange', visit);
+      document.addEventListener('prerenderingchange', visit);
+    }
+    // Recheck eligibility at send time even if another tab or this page opts out.
+    window.addEventListener('storage', event => {
+      if (event.key === 'skipgc' && event.newValue === 't') stopped = true;
+    });
+    window.addEventListener('hashchange', () => { if (!stopped && !engaged) permitted(); });
+    visit();
+  } catch { /* Analytics must never prevent the application from starting. */ }
+})();
+
+;(() => {
+ if (!window.customElements || customElements.get('pla-counting')) return;
+ customElements.define('pla-counting',class extends HTMLElement {
+  connectedCallback(){
+   if(this.shadowRoot)return;
+   const root=this.attachShadow({mode:'open'});
+   root.innerHTML='<style>:host{display:block;margin:12px 0;font:normal 14px/1.45 system-ui;text-align:left;color:inherit;letter-spacing:normal;text-transform:none}summary,label{cursor:pointer}label{display:flex;align-items:center;gap:8px;padding:8px 0}input{width:18px;height:18px;flex:none}p{margin:8px 0}</style><details><summary>Usage and privacy</summary><p>On the public site, GoatCounter can count one open and one first use per page load. It receives the app name and standard browser and network information, without cookies, personal entries or action details.</p><label><input type="checkbox">Exclude this browser from counts on this site</label><span role="status"></span></details>';
+   const box=root.querySelector('input'),status=root.querySelector('span');
+   function unavailable(){window.PixelLabAnalytics?.stop();box.checked=true;box.disabled=true;status.textContent='Counting stopped. This browser could not save the preference.'}
+   function sync(){try{box.checked=localStorage.getItem('skipgc')==='t'}catch{unavailable()}}
+   sync();root.querySelector('details').addEventListener('toggle',sync);
+   box.onchange=()=>{
+    window.PixelLabAnalytics?.stop();
+    try{
+     if(box.checked)localStorage.setItem('skipgc','t');else localStorage.removeItem('skipgc');
+     status.textContent=box.checked?'Future counts are off.':'Preference cleared for the next load.';
+    }catch{unavailable()}
+   }
+  }
+ });
+})();
+</script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6f5;color:#142f38;font:15px/1.52 "Segoe UI",sans-serif}header,nav,.row,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{padding:16px 4%;background:white;border-bottom:1px solid #dae3e2;justify-content:space-between}strong{font-size:22px;letter-spacing:-.8px}strong i{display:inline-block;background:#116e68;color:white;padding:2px 10px;border-radius:12px;font-style:normal;margin-right:8px}button,select,input{font:inherit;border:1px solid #d8e1df;background:white;border-radius:9px;padding:9px 14px;color:inherit;cursor:pointer;font-weight:500}button:hover,select:hover{border-color:#21aa99;color:#128073}nav button{border-color:transparent}nav .on,.chip{background:#def2ec;color:#11665d}.primary,.primary:hover,.on{background:#126c64;color:white}main{max-width:1430px;margin:auto;padding:30px 4%}h1,h2,h3,p{margin:0 0 13px}h1{font-size:34px;letter-spacing:-1.2px}h2{font-size:25px;line-height:1.24;letter-spacing:-.6px}h3{font-size:17px;margin-top:20px}small,footer{font-size:13px;color:#536b72}label,.tag{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;font-weight:700;color:#15746b;display:block;margin:0 0 10px}.grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(310px,1fr);gap:20px}.card,.stage{background:white;border:1px solid #dce5e2;border-radius:19px;padding:25px}.stage{position:relative;background:radial-gradient(ellipse at center,#284857,#101f2b 77%);color:#edf7fa;padding:17px;overflow:hidden;align-self:start}.stage button,.stage select{background:#223a48;border-color:#405763;color:white;font-size:13px;padding:8px 11px}.stage .on{background:#b2efdd;color:#112f37}.tools{justify-content:space-between}.stage small{color:#b8cfd5}#view{height:clamp(340px,48vh,570px);position:relative}canvas{width:100%;height:100%;touch-action:none;cursor:grab}#pin{position:absolute;background:#d1fff1;color:#0e554f;padding:4px 10px;border-radius:7px;pointer-events:none;font-size:13px;font-weight:600}select,input{max-width:100%}aside select,input[type=search]{width:100%;margin-bottom:20px}input[type=range]{accent-color:#83deca;flex:1;min-width:80px;padding:0}hr{border:0;border-top:1px solid #e1e9e8;margin:20px 0}.chip{padding:6px 10px;border-radius:8px;border:0;font-size:14px}.library{grid-template-columns:minmax(255px,1fr) 2.2fr}.list button{display:block;width:100%;text-align:left;margin:4px 0;border:0;padding:12px}.list small{display:block}.list .on small{color:#dcf7f5}.warn{background:#fff3da;color:#694613;border-left:4px solid #e8b450;padding:13px 17px;margin:14px 0;border-radius:6px}.warn p:last-child{margin:0}.hint{background:#eef6f5;padding:14px;border-radius:10px;margin:16px 0}footer{margin-top:20px}a{color:#106b67}article{max-width:840px;margin:auto}section{break-inside:avoid}summary{cursor:pointer}pre{white-space:pre-wrap;font-size:12px}#preview{background:white} @media(max-width:880px){.grid{grid-template-columns:1fr}nav{order:3;width:100%;overflow:auto;flex-wrap:nowrap;gap:0}nav button{white-space:nowrap;padding:8px}.list{max-height:300px;overflow:auto}.card{padding:18px}main{padding:18px 3%}h1{font-size:28px}#view{height:350px}}
 @media print{body{background:white;font-size:11pt;color:black}header,footer,button,.no{display:none!important}main,.card{border:0;padding:0}.warn{border:1px solid;color:black}h2,h3{break-after:avoid}a{color:black}a:after{content:" (" attr(href) ")";font-size:9pt}article{max-width:none}}
@@ -691,7 +865,7 @@ $('motion').onclick=()=>{paused=!paused;refresh()};refresh()
 let yaw=.22,pitch=.22,zoom=1,offset=[98,134,72],dims=[197,233,189],axes=['Sagittal','Coronal','Axial']
 function atlas(){
 let i=sel[0],v=R[i];cut=v[axis+1]
-$('app').innerHTML+=`<div class=grid><div class=viewer><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices','X-ray'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode===1?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85)">−</button><button onclick="scaleBy(1.18)">+</button></div></div>'}</div>
+$('app').innerHTML+=`<div class=grid><div class=viewer><div class=stage><div class=tools><div class=row>${['3D surface','MRI slices','X-ray'].map((s,j)=>`<button class="${mode===j?'on':''}" onclick="mode=${j};go(0)">${s}</button>`).join('')}</div><button onclick="zoom=1;yaw=.32;pitch=.22;go(0)">Reset view</button></div><div id=view><canvas aria-label="Brain viewer"></canvas><span id=pin></span></div>${mode===1?`<div class=row><select aria-label="Plane" onchange="axis=this.selectedIndex;go(0)">${axes.map((a,j)=>'<option '+(j===axis?'selected':'')+'>'+a+'</option>').join('')}</select><input aria-label="Slice position" type=range min="${-offset[axis]}" max="${dims[axis]-1-offset[axis]}" value="${cut}" oninput="cut=+this.value;draw()"><span id=mm></span></div><small>1 mm steps · Marker appears at the selected landmark</small>`:'<div class=tools><small>Drag to rotate · Scroll to zoom</small><div class=row><button onclick="scaleBy(.85);window.PixelLabAnalytics?.engage(event)">−</button><button onclick="scaleBy(1.18);window.PixelLabAnalytics?.engage(event)">+</button></div></div>'}</div>
 <small class=credit>ICBM 152 · Population-average MRI · McGill University · No patient scan</small></div><aside class=card><label for=region>Anatomy · 12 landmarks</label><select id=region onchange="sel[0]=this.selectedIndex;go(0)">${R.map(([n],j)=>'<option '+(j===i?'selected':'')+'>'+n+'</option>').join('')}</select><h2>${v[4]}</h2><p>${v[5]}</p><h3>Connections</h3><p>${v[6]}</p>${teach(0,i)}<button class=chip onclick="mode=${mode===1?0:1};go(0)">${mode===1?'Return to surface':'Locate on MRI'} →</button><hr><small>Approximate landmark · ${i>=7?'Deep structure shown through the surface.':'One representative location shown.'} ${mode===2?'Use Neural signals to trace example connections.':'Color indicates proximity, not a boundary.'}</small>${related(0,i).length?'<h3>Related conditions</h3>'+chips(1,related(0,i)):''}</aside></div>`
 $('app').insertAdjacentHTML('beforeend','<div class=card id=lesson></div>');showLesson(lesson)
 let canvas=document.querySelector('canvas')
@@ -727,7 +901,7 @@ for(let j=0;j<p.count;j++){let d=temp.fromBufferAttribute(p,j).distanceTo(pt);ne
 mesh.geometry.setAttribute('color',new THREE.BufferAttribute(colors,3))
 draw=()=>{let W=canvas.clientWidth,H=canvas.clientHeight,r=103/zoom*Math.max(1,H/W);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(W,H,false);Object.assign(camera,{left:-r*W/H,right:r*W/H,top:r,bottom:-r});camera.position.set(-400*Math.cos(yaw)*Math.cos(pitch),-18+400*Math.sin(yaw)*Math.cos(pitch),9+400*Math.sin(pitch));camera.lookAt(0,-18,9);camera.updateProjectionMatrix();renderer.render(scene,camera)
 let m=pt.clone().project(camera),pin=$('pin');pin.textContent=page===6?R[experiences[experience][1][phase]][0]:v[0];pin.style.left=Math.max(0,Math.min(W-pin.offsetWidth,(1+m.x)*W/2+9))+'px';pin.style.top=Math.max(0,Math.min(H-30,(1-m.y)*H/2-31))+'px'}
-let last;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e};canvas.onpointermove=e=>{if(!last)return;yaw-=(e.clientX-last.clientX)*.01;pitch=Math.min(1.54,Math.max(-1.54,pitch+(e.clientY-last.clientY)*.01));last=e;draw()};canvas.onlostpointercapture=()=>last=null;canvas.onwheel=e=>{e.preventDefault();scaleBy(e.deltaY>0?.92:1.08)};draw();if(mode===2)flowView()
+let last;canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);last=e;window.PixelLabAnalytics?.engage(e);};canvas.onpointermove=e=>{if(!last)return;yaw-=(e.clientX-last.clientX)*.01;pitch=Math.min(1.54,Math.max(-1.54,pitch+(e.clientY-last.clientY)*.01));last=e;draw()};canvas.onlostpointercapture=()=>last=null;canvas.onwheel=e=>{e.preventDefault();scaleBy(e.deltaY>0?.92:1.08)};draw();if(mode===2)flowView()
 }
 function scaleBy(n){zoom=Math.max(.65,Math.min(3,zoom*n));draw()}
 window.onresize=()=>{if(!page||(page===6&&!recorded))draw()}
@@ -1660,7 +1834,7 @@ d.showModal()
 function aboutPage(){return `<article class="card pathCard"><h2>What led us here</h2><p>BrainWorks grew out of a parent’s experience of trying to understand ADHD and OCD alongside their child. Learning that OCD can feel very different from person to person helped their family find words for what was happening.</p><p>We wanted other people to have that chance too, whether they’re looking for answers, living with a diagnosis or supporting someone else.</p>
 <h3>How to read these pages</h3><p>These guides are educational drafts. We draw on public health agencies, clinical guidance and research. Stories are fictional. The brain visuals are teaching models or research examples, never measurements of you. The guided questions organize observations without estimating a diagnosis.</p>
 <p>Independent clinical and pediatric review is pending across the site. The original library is dated ${buildDate}. The new navigation and guidance were added 27 Dec 2026. These are publication dates. We have no verified clinical review dates for individual topics.</p>${routeBtn(5,'Sources and limitations')}
-<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Optional automatic backup updates an encrypted file you choose. Your storage provider may sync that file. This browser remembers file access until you disconnect it or clear site data. Backup download dates and confirmations are stored locally outside the encrypted history. Manage check-ins under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. On pixellabarcade.com, opening BrainWorks sends one anonymous visit count to GoatCounter, a stats service, with no cookies. It records that the app was opened, the browser and system type, and an approximate region. It never includes topics, searches, answers or notes. External sites have their own policies.</p>
+<h3>What stays on your device?</h3><p>The app keeps answers, searches, notes and bookmarks in memory while this page is open. It does not submit them to a server. Reloading or clearing the session resets temporary data. My Experience check-ins you explicitly save remain encrypted in this browser until deleted or site data is cleared. Optional automatic backup updates an encrypted file you choose. Your storage provider may sync that file. This browser remembers file access until you disconnect it or clear site data. Backup download dates and confirmations are stored locally outside the encrypted history. Manage check-ins under My notes → Check-in history. Use a private device and avoid identifying details. Browser history, clipboard contents, saved files and printouts can remain. Hosting providers may log site requests. On pixellabarcade.com, GoatCounter can count an open and the first use of atlas rotation or zoom. It may derive browser type and approximate region. No topics, searches, answers, notes or check-in details are sent. External sites have their own policies.</p><pla-counting></pla-counting>
 <p>Copying a topic link reveals the topic to whoever receives it. It excludes answers, private notes and other selections. Check your packet or selected printout before sharing.</p>
 <div class=row>${jumpBtn('resetAll()','Clear this session')}</div><h3>Report an issue</h3><p>Include the page title, the wording or behavior that needs attention and a reference if available. Reports on GitHub are public and require a GitHub account. Never include personal details or health information. This is not a monitored support channel.</p>${link('https://github.com/grittymcduff/BrainWorks/issues/new','Report a content or site issue on GitHub')} · ${routeBtn(15)}</article>`}
 const routeIds=['atlas','guides','medicines','activities','packet','sources','recordings','synapse','symptoms','home','compare','physical','safety','check-in','lessons','urgent','saved','worksheets','start','caregiver','right-now','experience','about']
